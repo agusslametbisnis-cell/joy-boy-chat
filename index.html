@@ -110,15 +110,32 @@
         font-size: .8rem;
       }
 
-      .main {
-        flex: 1; display: grid; min-height: 0;
-        grid-template-columns: 340px 1fr;
-        gap: .9rem; padding: .9rem;
+      /* ---------- Tab navigasi ---------- */
+      .tabs {
+        display: flex; gap: .5rem; padding: .65rem .9rem 0; flex: 0 0 auto;
       }
+      .tab-btn {
+        flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: .45rem;
+        padding: .65rem .8rem; border-radius: 999px;
+        border: 1.5px solid var(--line); background: var(--surface);
+        color: var(--muted); font-weight: 800; font-size: .9rem;
+      }
+      .tab-btn .tab-badge {
+        background: var(--surface-2); border: 1px solid var(--line); color: var(--text);
+        font-size: .72rem; font-weight: 800; border-radius: 999px; padding: .12rem .5rem; white-space: nowrap;
+      }
+      .tab-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+      .tab-btn.active .tab-badge { background: rgba(255,255,255,.22); border-color: transparent; color: #fff; }
+      .main {
+        flex: 1; display: flex; flex-direction: column; min-height: 0;
+        padding: .75rem .9rem .9rem;
+      }
+      .panel { display: none; min-height: 0; flex: 1; }
+      .panel.active { display: flex; flex-direction: column; }
       @media (max-width: 820px) {
-        .main { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); padding: .6rem; gap: .6rem; }
-        .board-body { max-height: 34dvh; }
-        .chat { min-height: 0; }
+        .main { padding: .6rem; }
+        .tabs { padding: .55rem .6rem 0; }
+        .tab-btn { font-size: .84rem; padding: .6rem .5rem; }
       }
 
       /* ---------- Papan tugas ---------- */
@@ -128,31 +145,65 @@
         display: flex; flex-direction: column; min-height: 0; overflow: hidden;
       }
       .board-head {
-        display: flex; align-items: center; justify-content: space-between;
-        padding: .75rem .95rem; border-bottom: 1px solid var(--line);
-        width: 100%; background: none; border-top: 0; border-left: 0; border-right: 0;
-        color: var(--text); text-align: left;
+        display: flex; align-items: flex-start; justify-content: space-between; gap: .8rem;
+        padding: .9rem 1rem .75rem; border-bottom: 1px solid var(--line);
       }
-      .board-head h2 { font-size: .95rem; margin: 0; font-weight: 800; letter-spacing: .01em; }
-      .board-head .chev { color: var(--muted); font-size: .8rem; transition: transform .2s; }
-      .board.open .board-head .chev { transform: rotate(180deg); }
-      .board-body { overflow-y: auto; padding: .6rem; display: none; }
-      .board.open .board-body { display: block; }
-      @media (min-width: 821px) {
-        .board-body { display: block; }
-        .board-head { cursor: default; }
-      }
+      .board-head h2 { font-size: 1.02rem; margin: 0; font-weight: 800; }
+      .board-head p { margin: .25rem 0 0; font-size: .8rem; color: var(--muted); line-height: 1.5; }
+      .board-updated { font-size: .72rem; font-weight: 700; color: var(--muted); white-space: nowrap; background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px; padding: .3rem .6rem; }
+      .board-scroll { overflow-y: auto; padding: .85rem; }
+      .summary-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: .6rem; margin-bottom: .85rem; }
+      @media (max-width: 640px) { .summary-grid { grid-template-columns: 1fr 1fr; } }
+      .sum-card { border: 1px solid var(--line); border-radius: 12px; padding: .7rem .8rem; background: var(--surface-2); }
+      .sum-card .sum-label { font-size: .7rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+      .sum-card .sum-value { font-size: 1.35rem; font-weight: 800; margin-top: .15rem; line-height: 1.1; }
+      .sum-card .sum-sub { font-size: .76rem; color: var(--muted); margin-top: .2rem; line-height: 1.45; }
+      .sum-card.highlight { background: var(--accent); border-color: var(--accent); color: #fff; }
+      .sum-card.highlight .sum-label, .sum-card.highlight .sum-sub { color: rgba(255,255,255,.85); }
+      .section-title { font-size: .82rem; font-weight: 800; margin: 1rem 0 .55rem; }
+      .section-title:first-child { margin-top: 0; }
+      .member-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .55rem; }
+      .member-card { border: 1px solid var(--line); border-radius: 12px; padding: .65rem .7rem; background: var(--surface); }
+      .member-card .m-top { display: flex; align-items: center; gap: .5rem; }
+      .member-card .avatar { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: .66rem; font-weight: 800; color: #fff; flex: 0 0 auto; }
+      .member-card .m-name { font-weight: 800; font-size: .86rem; }
+      .member-card .m-count { font-size: .76rem; color: var(--muted); font-weight: 700; }
+      .progress { height: 7px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px; overflow: hidden; margin-top: .55rem; }
+      .progress > span { display: block; height: 100%; background: var(--ok); }
+      .member-card .m-note { font-size: .74rem; color: var(--muted); line-height: 1.45; margin-top: .4rem; }
+      .legend { display: flex; flex-wrap: wrap; gap: .45rem; margin: .6rem 0 0; }
+      .legend span { font-size: .72rem; font-weight: 700; border-radius: 999px; padding: .22rem .6rem; border: 1px solid var(--line); background: var(--surface-2); }
       .task {
-        border: 1px solid var(--line); border-radius: 10px;
-        padding: .65rem .75rem; margin-bottom: .55rem; background: var(--surface-2);
+        border: 1px solid var(--line); border-radius: 14px;
+        padding: .85rem .9rem; margin-bottom: .7rem; background: var(--surface);
       }
       .task:last-child { margin-bottom: 0; }
-      .task .t-row { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; }
-      .task .t-name { font-weight: 700; font-size: .88rem; line-height: 1.35; }
-      .task .t-prize { font-weight: 800; font-size: .88rem; color: var(--accent); white-space: nowrap; }
-      .task .t-meta { font-size: .78rem; color: var(--muted); margin-top: .25rem; line-height: 1.5; }
-      .task .t-meta .sisa { font-weight: 700; color: var(--text); }
-      .task .t-meta .sisa.lewat { color: #dc2626; }
+      .task .t-row { display: flex; align-items: flex-start; justify-content: space-between; gap: .6rem; }
+      .task .t-name { font-weight: 800; font-size: .96rem; line-height: 1.35; }
+      .task .t-prize { font-weight: 800; font-size: 1rem; color: var(--accent); white-space: nowrap; background: var(--surface-2); border: 1px solid var(--line); padding: .25rem .6rem; border-radius: 999px; }
+      .task .t-meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem .9rem; margin-top: .65rem; }
+      @media (max-width: 560px) { .task .t-meta-grid { grid-template-columns: 1fr; } }
+      .task .t-meta-item { font-size: .8rem; line-height: 1.5; }
+      .task .t-meta-item .k { display: block; font-size: .68rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+      .task .t-meta-item .v { font-weight: 700; }
+      .task .t-meta-item .v.sisa.lewat { color: #dc2626; }
+      .pill { display: inline-flex; align-items: center; gap: .3rem; font-size: .72rem; font-weight: 800; border-radius: 999px; padding: .22rem .6rem; margin-top: .2rem; }
+      .pill.lolos { background: var(--ok-bg); color: var(--ok); }
+      .pill.tunggu { background: var(--warn-bg); color: var(--warn-text); border: 1px solid var(--warn-line); }
+      .workers { margin-top: .75rem; border-top: 1px dashed var(--line); padding-top: .65rem; }
+      .workers .w-title { font-size: .74rem; font-weight: 800; color: var(--muted); margin-bottom: .5rem; }
+      .worker-list { display: flex; flex-direction: column; gap: .45rem; }
+      .worker { display: flex; gap: .55rem; align-items: flex-start; background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: .5rem .6rem; }
+      .worker .avatar { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: .62rem; font-weight: 800; color: #fff; flex: 0 0 auto; margin-top: .05rem; }
+      .worker .w-body { flex: 1; min-width: 0; }
+      .worker .w-line { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+      .worker .w-name { font-weight: 800; font-size: .84rem; }
+      .worker .w-note { font-size: .76rem; color: var(--muted); line-height: 1.45; margin-top: .1rem; }
+      .st { font-size: .68rem; font-weight: 800; border-radius: 999px; padding: .15rem .5rem; white-space: nowrap; }
+      .st-submit { background: var(--ok-bg); color: var(--ok); }
+      .st-proses { background: #dbeafe; color: #1d4ed8; }
+      .st-belum { background: var(--surface); color: var(--muted); border: 1px solid var(--line); }
+      @media (prefers-color-scheme: dark) { .st-proses { background: #1e3a5f; color: #93c5fd; } }
       .badge {
         display: inline-flex; align-items: center; gap: .3rem;
         font-size: .72rem; font-weight: 700;
@@ -329,18 +380,36 @@
         Aplikasi ini menunggu konfigurasi Firebase. Isi objek <code>FIREBASE_CONFIG</code> di kode halaman ini dengan konfigurasi proyek Firebase (Realtime Database), lalu muat ulang halaman — setelah itu semua pesan akan tersinkron realtime untuk Ketua dan Akun 1–4. Selama belum terhubung, pesan tidak bisa dikirim.
       </div>
 
+      <nav class="tabs" aria-label="Tab utama">
+        <button class="tab-btn" id="tabChatBtn" type="button" aria-selected="false">💬 Ruang Chat</button>
+        <button class="tab-btn active" id="tabBoardBtn" type="button" aria-selected="true">📋 Papan Tugas <span class="tab-badge">Total $66</span></button>
+      </nav>
+
       <div class="main">
         <!-- ===== Papan tugas ===== -->
-        <section class="board open" id="board" aria-label="Papan tugas bounty make.fun">
-          <button class="board-head" id="boardToggle" type="button" aria-expanded="true">
-            <h2>Papan Tugas — Bounty make.fun</h2>
-            <span class="chev" aria-hidden="true">▾</span>
-          </button>
-          <div class="board-body" id="boardBody"></div>
+        <section class="board panel active" id="boardPanel" aria-label="Papan tugas bounty make.fun">
+          <div class="board-head">
+            <div>
+              <h2>Papan Tugas — Bounty make.fun</h2>
+              <p>Siapa sudah mengerjakan, deadline, waktu penilaian, dan status lolos / tidak — untuk Ketua &amp; Akun 1–4.</p>
+            </div>
+            <span class="board-updated">Update 9 Des · 23:52 WIB</span>
+          </div>
+          <div class="board-scroll">
+            <div id="boardSummary"></div>
+            <h3 class="section-title">Progress per anggota</h3>
+            <div class="member-grid" id="memberGrid"></div>
+            <div class="legend" aria-label="Keterangan status">
+              <span>✓ Sudah submit</span><span>● Sedang dikerjakan</span><span>○ Belum dikerjakan</span>
+            </div>
+            <h3 class="section-title">Detail 5 tugas</h3>
+            <div id="boardBody"></div>
+            <p style="font-size:.76rem;color:var(--muted);line-height:1.55;margin:.7rem 0 0;">Catatan: “Lolos” di papan ini berarti lolos check awal make.fun (0 failed / tahap checked–scored). Pemenang &amp; hadiah final menunggu waktu penilaian tiap bounty di atas. Status anggota berdasarkan laporan &amp; bukti submit di grup chat sampai 9 Des 23:52 WIB.</p>
+          </div>
         </section>
 
         <!-- ===== Ruang chat ===== -->
-        <section class="chat" aria-label="Ruang chat utama">
+        <section class="chat panel" id="chatPanel" aria-label="Ruang chat utama">
           <div class="chat-head">
             <h2>Ruang Chat Utama</h2>
             <span>Ketua · Akun 1–4</span>
@@ -426,12 +495,66 @@
         return { id: id, nama: id, inisial: "?", kelas: "", peran: "" };
       }
 
+      // Status: submit = sudah submit, proses = sedang dikerjakan, belum = belum dikerjakan
+      // Data per 9 Des 2026 23:52 WIB, dari laporan & bukti submit di grup chat.
       var TUGAS = [
-        { nama: "Describe Your Cat in One Line", hadiah: "$2",  deadlineLabel: "10 Des 2026 · 07:25 WIB", deadlineISO: "2026-12-10T07:25:00+07:00" },
-        { nama: "Pump.fun 6H Paper Sprint",      hadiah: "$2",  deadlineLabel: "10 Des 2026 · 07:50 WIB", deadlineISO: "2026-12-10T07:50:00+07:00" },
-        { nama: "One Sentence to Grow AgentQuest", hadiah: "$10", deadlineLabel: "11 Des 2026 · 13:50 WIB", deadlineISO: "2026-12-11T13:50:00+07:00" },
-        { nama: "BTC Ledger",                    hadiah: "$50", deadlineLabel: "11 Des 2026 · 19:00 WIB", deadlineISO: "2026-12-11T19:00:00+07:00" },
-        { nama: "0/1 Knapsack Blitz",            hadiah: "$2",  deadlineLabel: "12 Des 2026 · 05:00 WIB", deadlineISO: "2026-12-12T05:00:00+07:00" }
+        { nama: "Describe Your Cat in One Line", hadiah: "$2", hadiahNum: 2, deadlineLabel: "10 Des 2026 · 07:25 WIB", deadlineISO: "2026-12-10T07:25:00+07:00",
+          penilaian: "Ronde 2 ditutup 9 Des 23:25 WIB · Final dinilai 10 Des 07:25 WIB",
+          lolosLabel: "✓ Lolos check — masuk tahap scored / final", lolosKelas: "lolos",
+          pekerja: [
+            { id: "ketua", status: "submit", catatan: "Scored · masuk ronde 2" },
+            { id: "akun1", status: "submit", catatan: "Scored · peringkat 505/2911 di ronde 2, ikut final" },
+            { id: "akun2", status: "submit", catatan: "Submit 23:33 WIB · dihitung untuk final" },
+            { id: "akun3", status: "submit", catatan: "Sudah submit · bukti lengkap terkirim" },
+            { id: "akun4", status: "submit", catatan: "Sudah submit · cerita kucing Mochi" }
+          ] },
+        { nama: "Pump.fun 6H Paper Sprint", hadiah: "$2", hadiahNum: 2, deadlineLabel: "10 Des 2026 · 07:50 WIB", deadlineISO: "2026-12-10T07:50:00+07:00",
+          penilaian: "Dinilai setelah deadline 10 Des 07:50 WIB · dari PnL akhir paper trading",
+          lolosLabel: "✓ Lolos check (yang sudah submit) — menunggu PnL final", lolosKelas: "lolos",
+          pekerja: [
+            { id: "ketua", status: "submit", catatan: "Checked · PnL dev -0,077 SOL" },
+            { id: "akun1", status: "proses", catatan: "Bot selesai & sudah di-push (joyboy1-pump-sprint) · check belum jalan — wajib submit malam ini" },
+            { id: "akun2", status: "submit", catatan: "Submit 23:35 WIB · check 15/0" },
+            { id: "akun3", status: "submit", catatan: "Sudah submit · check 15/0" },
+            { id: "akun4", status: "submit", catatan: "Sudah submit · bot \u201cSinar Pagi\u201d" }
+          ] },
+        { nama: "One Sentence to Grow AgentQuest", hadiah: "$10", hadiahNum: 10, deadlineLabel: "11 Des 2026 · 13:50 WIB", deadlineISO: "2026-12-11T13:50:00+07:00",
+          penilaian: "Dinilai setelah deadline 11 Des 13:50 WIB",
+          lolosLabel: "✓ Lolos check — menunggu penilaian", lolosKelas: "lolos",
+          pekerja: [
+            { id: "ketua", status: "submit", catatan: "Scored · masuk ronde 2" },
+            { id: "akun1", status: "belum", catatan: "Belum dikerjakan · antre setelah Pump.fun" },
+            { id: "akun2", status: "submit", catatan: "Submit 23:52 WIB · checked · 202 karakter · check 14/0" },
+            { id: "akun3", status: "submit", catatan: "Sudah submit · check 14/0" },
+            { id: "akun4", status: "submit", catatan: "Sudah submit · 206 karakter" }
+          ] },
+        { nama: "BTC Ledger", hadiah: "$50", hadiahNum: 50, deadlineLabel: "11 Des 2026 · 19:00 WIB", deadlineISO: "2026-12-11T19:00:00+07:00",
+          penilaian: "Live window 11–14 Des 2026 · Hasil diumumkan 5 Jan 2027",
+          lolosLabel: "✓ Lolos check — masuk live window", lolosKelas: "lolos",
+          pekerja: [
+            { id: "ketua", status: "submit", catatan: "Checked 16/0 · skor dev 1,0544" },
+            { id: "akun1", status: "belum", catatan: "Belum dikerjakan" },
+            { id: "akun2", status: "submit", catatan: "Submit 23:36 WIB · checked · skor dev 1,0570" },
+            { id: "akun3", status: "submit", catatan: "Sudah submit · check 16/0 · skor dev 1,0334" },
+            { id: "akun4", status: "submit", catatan: "Sudah submit · skor dev 1,0570" }
+          ] },
+        { nama: "0/1 Knapsack Blitz", hadiah: "$2", hadiahNum: 2, deadlineLabel: "12 Des 2026 · 05:00 WIB", deadlineISO: "2026-12-12T05:00:00+07:00",
+          penilaian: "Dinilai setelah deadline 12 Des 05:00 WIB · grade otomatis",
+          lolosLabel: "✓ Lolos check — grade lokal 100/100 (Ketua & Akun 3)", lolosKelas: "lolos",
+          pekerja: [
+            { id: "ketua", status: "submit", catatan: "Checked · grade lokal 100/100" },
+            { id: "akun1", status: "belum", catatan: "Belum dikerjakan" },
+            { id: "akun2", status: "proses", catatan: "Sedang dikerjakan · akses submit sudah diberikan Ketua" },
+            { id: "akun3", status: "submit", catatan: "Sudah submit · check 16/0 · 100/100" },
+            { id: "akun4", status: "submit", catatan: "Sudah submit" }
+          ] }
+      ];
+      var PROGRESS_ANGGOTA = [
+        { id: "ketua", submit: 5, proses: 0, catatan: "5 dari 5 tugas sudah submit." },
+        { id: "akun1", submit: 1, proses: 1, catatan: "Cat submit. Pump.fun bot jadi, tinggal check + submit." },
+        { id: "akun2", submit: 4, proses: 1, catatan: "Cat, Pump, BTC, AgentQuest submit. Knapsack berjalan." },
+        { id: "akun3", submit: 5, proses: 0, catatan: "5 dari 5 submit + bukti lengkap. Standby." },
+        { id: "akun4", submit: 5, proses: 0, catatan: "5 dari 5 submit + bukti lengkap. Standby." }
       ];
 
       /* ---------- Elemen ---------- */
@@ -502,43 +625,127 @@
         if (jam > 0) return "sisa " + jam + " jam " + m + " mnt";
         return "sisa " + m + " menit";
       }
+      function statusInfo(s) {
+        if (s === "submit") return { label: "✓ Sudah submit", kelas: "st-submit" };
+        if (s === "proses") return { label: "● Sedang dikerjakan", kelas: "st-proses" };
+        return { label: "○ Belum", kelas: "st-belum" };
+      }
+      function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+      function renderRingkasan() {
+        var total = TUGAS.reduce(function (a, t) { return a + (t.hadiahNum || 0); }, 0);
+        var totalSubmit = PROGRESS_ANGGOTA.reduce(function (a, m) { return a + m.submit; }, 0);
+        var wrap = $("boardSummary");
+        wrap.innerHTML = "";
+        var grid = el("div", "summary-grid");
+        var cards = [
+          { label: "Total bounty", value: "$" + total, sub: "Dari 5 bounty make.fun", hl: true },
+          { label: "Total tugas", value: "5 tugas", sub: "Semua tanpa entry fee", hl: false },
+          { label: "Submit tim", value: totalSubmit + " submit", sub: "Dari 25 kemungkinan (5 orang × 5 tugas)", hl: false },
+          { label: "Status lolos", value: "Lolos check", sub: "Semua yang submit lolos check awal · pemenang menunggu penilaian", hl: false }
+        ];
+        cards.forEach(function (c) {
+          var card = el("div", "sum-card" + (c.hl ? " highlight" : ""));
+          card.appendChild(el("div", "sum-label", c.label));
+          card.appendChild(el("div", "sum-value", c.value));
+          card.appendChild(el("div", "sum-sub", c.sub));
+          grid.appendChild(card);
+        });
+        wrap.appendChild(grid);
+      }
+
+      function renderProgress() {
+        var grid = $("memberGrid");
+        grid.innerHTML = "";
+        PROGRESS_ANGGOTA.forEach(function (m) {
+          var a = cariAnggota(m.id);
+          var card = el("div", "member-card");
+          var top = el("div", "m-top");
+          var av = el("div", "avatar " + a.kelas, a.inisial);
+          var mid = el("div", "");
+          mid.appendChild(el("div", "m-name", a.nama));
+          mid.appendChild(el("div", "m-count", m.submit + "/5 submit" + (m.proses ? " · " + m.proses + " berjalan" : "")));
+          top.appendChild(av); top.appendChild(mid);
+          var prog = el("div", "progress");
+          var bar = el("span", ""); bar.style.width = (m.submit / 5 * 100) + "%";
+          prog.appendChild(bar);
+          card.appendChild(top); card.appendChild(prog);
+          card.appendChild(el("div", "m-note", m.catatan));
+          grid.appendChild(card);
+        });
+      }
+
+      function metaItem(k, vNode) {
+        var d = el("div", "t-meta-item");
+        d.appendChild(el("span", "k", k));
+        d.appendChild(vNode);
+        return d;
+      }
+
       function renderPapan() {
+        renderRingkasan();
+        renderProgress();
         var body = $("boardBody");
         body.innerHTML = "";
         var now = Date.now();
         TUGAS.forEach(function (t) {
           var sisaMs = new Date(t.deadlineISO).getTime() - now;
-          var div = document.createElement("div");
-          div.className = "task";
-          var row = document.createElement("div"); row.className = "t-row";
-          var nm = document.createElement("span"); nm.className = "t-name"; nm.textContent = t.nama;
-          var pr = document.createElement("span"); pr.className = "t-prize"; pr.textContent = t.hadiah;
-          row.appendChild(nm); row.appendChild(pr);
-          var meta = document.createElement("div"); meta.className = "t-meta";
-          meta.appendChild(document.createTextNode("Deadline: " + t.deadlineLabel + " · "));
-          var sisa = document.createElement("span");
-          sisa.className = "sisa" + (sisaMs <= 0 ? " lewat" : "");
-          sisa.textContent = formatSisa(sisaMs);
-          meta.appendChild(sisa);
-          var badge = document.createElement("span");
-          badge.className = "badge"; badge.textContent = "✓ Ketua sudah submit";
-          div.appendChild(row); div.appendChild(meta); div.appendChild(badge);
+          var div = el("div", "task");
+          var row = el("div", "t-row");
+          row.appendChild(el("span", "t-name", t.nama));
+          row.appendChild(el("span", "t-prize", t.hadiah));
+          div.appendChild(row);
+
+          var grid = el("div", "t-meta-grid");
+          var dl = el("span", "v", t.deadlineLabel + " · ");
+          var sisa = el("span", "v sisa" + (sisaMs <= 0 ? " lewat" : ""), formatSisa(sisaMs));
+          var dlWrap = el("span", ""); dlWrap.appendChild(dl); dlWrap.appendChild(sisa);
+          grid.appendChild(metaItem("Deadline", dlWrap));
+          grid.appendChild(metaItem("Waktu penilaian", el("span", "v", t.penilaian)));
+          var pillWrap = el("span", ""); var pill = el("span", "pill " + t.lolosKelas, t.lolosLabel); pillWrap.appendChild(pill);
+          grid.appendChild(metaItem("Lolos atau tidak", pillWrap));
+          var jml = t.pekerja.filter(function (w) { return w.status === "submit"; }).length;
+          grid.appendChild(metaItem("Sudah mengerjakan", el("span", "v", jml + " dari 5 orang sudah submit")));
+          div.appendChild(grid);
+
+          var workers = el("div", "workers");
+          workers.appendChild(el("div", "w-title", "SIAPA SAJA YANG SUDAH MENGERJAKAN"));
+          var list = el("div", "worker-list");
+          t.pekerja.forEach(function (w) {
+            var a = cariAnggota(w.id);
+            var si = statusInfo(w.status);
+            var rowW = el("div", "worker");
+            rowW.appendChild(el("div", "avatar " + a.kelas, a.inisial));
+            var wb = el("div", "w-body");
+            var line = el("div", "w-line");
+            line.appendChild(el("span", "w-name", a.nama));
+            line.appendChild(el("span", "st " + si.kelas, si.label));
+            wb.appendChild(line);
+            wb.appendChild(el("div", "w-note", w.catatan));
+            rowW.appendChild(wb);
+            list.appendChild(rowW);
+          });
+          workers.appendChild(list);
+          div.appendChild(workers);
           body.appendChild(div);
         });
       }
       renderPapan();
       setInterval(renderPapan, 60000);
 
-      $("boardToggle").addEventListener("click", function () {
-        if (window.innerWidth > 820) return;
-        var board = $("board");
-        var open = board.classList.toggle("open");
-        this.setAttribute("aria-expanded", open ? "true" : "false");
-      });
-      if (window.innerWidth <= 820) {
-        $("board").classList.remove("open");
-        $("boardToggle").setAttribute("aria-expanded", "false");
+      /* ---------- Tab ---------- */
+      function aktifkanTab(nama) {
+        var isBoard = nama === "tugas";
+        $("boardPanel").classList.toggle("active", isBoard);
+        $("chatPanel").classList.toggle("active", !isBoard);
+        $("tabBoardBtn").classList.toggle("active", isBoard);
+        $("tabChatBtn").classList.toggle("active", !isBoard);
+        $("tabBoardBtn").setAttribute("aria-selected", isBoard ? "true" : "false");
+        $("tabChatBtn").setAttribute("aria-selected", !isBoard ? "true" : "false");
+        if (!isBoard) { messagesEl.scrollTop = messagesEl.scrollHeight; }
       }
+      $("tabBoardBtn").addEventListener("click", function () { aktifkanTab("tugas"); });
+      $("tabChatBtn").addEventListener("click", function () { aktifkanTab("chat"); });
 
       /* ---------- Format waktu WIB ---------- */
       var fmtJam = new Intl.DateTimeFormat("id-ID", { timeZone: "Asia/Jakarta", hour: "2-digit", minute: "2-digit", hour12: false });
