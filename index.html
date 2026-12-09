@@ -291,17 +291,20 @@
       .id-btn .role { display: block; font-size: .76rem; font-weight: 500; color: var(--muted); margin-top: .1rem; }
       .picker .note { margin-top: 1rem; font-size: .76rem; color: var(--muted); line-height: 1.5; }
 
+      .avatar.c-ceo { background: #111827; }
       .avatar.c-ketua { background: #b45309; }
       .avatar.c-a1 { background: #2563eb; }
       .avatar.c-a2 { background: #0f766e; }
       .avatar.c-a3 { background: #7c3aed; }
       .avatar.c-a4 { background: #be185d; }
+      .sender.c-ceo { color: #111827; }
       .sender.c-ketua { color: #b45309; }
       .sender.c-a1 { color: #2563eb; }
       .sender.c-a2 { color: #0f766e; }
       .sender.c-a3 { color: #7c3aed; }
       .sender.c-a4 { color: #be185d; }
       @media (prefers-color-scheme: dark) {
+        .sender.c-ceo { color: #f3f4f6; }
         .sender.c-ketua { color: #fbbf24; }
         .sender.c-a1 { color: #93c5fd; }
         .sender.c-a2 { color: #5eead4; }
@@ -411,6 +414,7 @@
 
       /* ---------- Data anggota & tugas ---------- */
       var ANGGOTA = [
+        { id: "ceo",   nama: "CEO Joyboy", inisial: "CEO", kelas: "c-ceo",   peran: "Pemilik Joy Boy Office" },
         { id: "ketua", nama: "Ketua",  inisial: "K",  kelas: "c-ketua", peran: "Koordinator / manager grup" },
         { id: "akun1", nama: "Akun 1", inisial: "A1", kelas: "c-a1",    peran: "Anggota Joy Boy Office" },
         { id: "akun2", nama: "Akun 2", inisial: "A2", kelas: "c-a2",    peran: "Anggota Joy Boy Office" },
