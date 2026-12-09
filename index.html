@@ -393,7 +393,7 @@
               <h2>Papan Tugas — Bounty make.fun</h2>
               <p>Siapa sudah mengerjakan, deadline, waktu penilaian, dan status lolos / tidak — untuk Ketua &amp; Akun 1–4.</p>
             </div>
-            <span class="board-updated">Update 10 Des · 00:31 WIB</span>
+            <span class="board-updated">Update 10 Des · 00:58 WIB</span>
           </div>
           <div class="board-scroll">
             <div id="boardSummary"></div>
@@ -404,7 +404,7 @@
             </div>
             <h3 class="section-title">Detail 5 tugas</h3>
             <div id="boardBody"></div>
-            <p style="font-size:.76rem;color:var(--muted);line-height:1.55;margin:.7rem 0 0;">Catatan: “Lolos” di papan ini berarti lolos check awal make.fun (0 failed / tahap checked–scored). Pemenang &amp; hadiah final menunggu waktu penilaian tiap bounty di atas. Status anggota berdasarkan laporan &amp; bukti submit di grup chat sampai 10 Des 00:31 WIB.</p>
+            <p style="font-size:.76rem;color:var(--muted);line-height:1.55;margin:.7rem 0 0;">Catatan: “Lolos” di papan ini berarti lolos check awal make.fun (0 failed / tahap checked–scored). Pemenang &amp; hadiah final menunggu waktu penilaian tiap bounty di atas. Status anggota berdasarkan laporan &amp; bukti submit di grup chat sampai 10 Des 00:58 WIB.</p>
           </div>
         </section>
 
@@ -496,7 +496,7 @@
       }
 
       // Status: submit = sudah submit, proses = sedang dikerjakan, belum = belum dikerjakan
-      // Data per 10 Des 2026 00:31 WIB, dari laporan & bukti submit di grup chat.
+      // Data per 10 Des 2026 00:58 WIB, dari laporan & bukti submit di grup chat.
       var TUGAS = [
         { nama: "Describe Your Cat in One Line", hadiah: "$2", hadiahNum: 2, deadlineLabel: "10 Des 2026 · 07:25 WIB", deadlineISO: "2026-12-10T07:25:00+07:00",
           penilaian: "Ronde 2 ditutup 9 Des 23:25 WIB · Final dinilai 10 Des 07:25 WIB",
@@ -519,11 +519,11 @@
             { id: "akun4", status: "submit", catatan: "Sudah submit · bot \u201cSinar Pagi\u201d" }
           ] },
         { nama: "One Sentence to Grow AgentQuest", hadiah: "$10", hadiahNum: 10, deadlineLabel: "11 Des 2026 · 13:50 WIB", deadlineISO: "2026-12-11T13:50:00+07:00",
-          penilaian: "Dinilai setelah deadline 11 Des 13:50 WIB",
+          penilaian: "Ronde 2 dari 3 · cutoff 10 Des 13:49 WIB · Final dinilai setelah deadline 11 Des 13:50 WIB",
           lolosLabel: "✓ Lolos check — menunggu penilaian", lolosKelas: "lolos",
           pekerja: [
             { id: "ketua", status: "submit", catatan: "Scored · masuk ronde 2" },
-            { id: "akun1", status: "proses", catatan: "Sedang dikerjakan — giliran berikutnya setelah Pump.fun submit" },
+            { id: "akun1", status: "submit", catatan: "Submit 10 Des ~00:57 WIB · ID 01a25bf3 (lengkap menunggu konfirmasi) · check 14/0 · kalimat 151 karakter · repo joyboy1-agentquest commit 8b6f4353 · masuk ronde 2 dari 3" },
             { id: "akun2", status: "submit", catatan: "Submit 23:52 WIB · checked · 202 karakter · check 14/0" },
             { id: "akun3", status: "submit", catatan: "Sudah submit · check 14/0" },
             { id: "akun4", status: "submit", catatan: "Sudah submit · 206 karakter" }
@@ -533,7 +533,7 @@
           lolosLabel: "✓ Lolos check — masuk live window", lolosKelas: "lolos",
           pekerja: [
             { id: "ketua", status: "submit", catatan: "Checked 16/0 · skor dev 1,0544" },
-            { id: "akun1", status: "belum", catatan: "Belum dikerjakan" },
+            { id: "akun1", status: "proses", catatan: "Sedang dikerjakan — lanjut setelah AgentQuest submit" },
             { id: "akun2", status: "submit", catatan: "Submit 23:36 WIB · checked · skor dev 1,0570" },
             { id: "akun3", status: "submit", catatan: "Sudah submit · check 16/0 · skor dev 1,0334" },
             { id: "akun4", status: "submit", catatan: "Sudah submit · skor dev 1,0570" }
@@ -551,7 +551,7 @@
       ];
       var PROGRESS_ANGGOTA = [
         { id: "ketua", submit: 5, proses: 0, catatan: "5 dari 5 tugas sudah submit." },
-        { id: "akun1", submit: 2, proses: 1, catatan: "Cat & Pump.fun submit. Pump.fun submit 10 Des 00:27 WIB · ID 01a25bd8-bb33-74bb-952d-f52ebec9d18d · check 15/0 · grade-local VALID · net PnL dev -0,116 SOL · repo joyboy1-pump-sprint commit c1d0c8b2. Lanjut AgentQuest; BTC & Knapsack belum." },
+        { id: "akun1", submit: 3, proses: 1, catatan: "Cat, Pump.fun & AgentQuest submit. AgentQuest submit 10 Des ~00:57 WIB · ID 01a25bf3 (lengkap menunggu konfirmasi) · check 14/0 · kalimat 151 karakter · repo joyboy1-agentquest commit 8b6f4353 · masuk ronde 2 dari 3 (cutoff 10 Des 13:49 WIB). Lanjut BTC Ledger (sedang dikerjakan); Knapsack belum." },
         { id: "akun2", submit: 5, proses: 0, catatan: "5 dari 5 tugas sudah submit. Knapsack submit 10 Des 00:02 WIB." },
         { id: "akun3", submit: 5, proses: 0, catatan: "5 dari 5 submit + bukti lengkap. Standby." },
         { id: "akun4", submit: 5, proses: 0, catatan: "5 dari 5 submit + bukti lengkap. Standby." }
