@@ -1,0 +1,777 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Joy Boy Office Chat</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #eef1f4;
+        --surface: #ffffff;
+        --surface-2: #f5f7f9;
+        --line: #dde3e9;
+        --text: #1c2733;
+        --muted: #67768a;
+        --accent: #2563eb;
+        --accent-ink: #ffffff;
+        --warn-bg: #fef3c7;
+        --warn-line: #f59e0b;
+        --warn-text: #92400e;
+        --ok: #15803d;
+        --ok-bg: #dcfce7;
+        --bubble-own: #2563eb;
+        --bubble-own-text: #ffffff;
+        --bubble-other: #ffffff;
+        --shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 4px 16px rgba(16, 24, 40, .06);
+        --radius: 14px;
+        --bottom-pad: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0e141b;
+          --surface: #17202b;
+          --surface-2: #1e2938;
+          --line: #2b3a4c;
+          --text: #e8eef4;
+          --muted: #93a5ba;
+          --accent: #3b82f6;
+          --warn-bg: #3a2c07;
+          --warn-line: #b45309;
+          --warn-text: #fcd34d;
+          --ok: #4ade80;
+          --ok-bg: #14532d;
+          --bubble-own: #2563eb;
+          --bubble-other: #1e2938;
+          --shadow: 0 1px 2px rgba(0,0,0,.4), 0 4px 16px rgba(0,0,0,.35);
+        }
+      }
+      * { box-sizing: border-box; }
+      html, body { height: 100%; }
+      body {
+        margin: 0;
+        font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        -webkit-font-smoothing: antialiased;
+      }
+      button { font: inherit; cursor: pointer; }
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]), textarea { min-height: 2.25rem; }
+
+      /* ---------- Tata letak aplikasi ---------- */
+      .app {
+        display: flex; flex-direction: column;
+        height: 100dvh; max-width: 1200px; margin: 0 auto;
+      }
+      .topbar {
+        display: flex; align-items: center; gap: .6rem;
+        padding: .55rem .9rem;
+        background: var(--surface);
+        border-bottom: 1px solid var(--line);
+        flex: 0 0 auto;
+      }
+      .topbar .dot {
+        width: 10px; height: 10px; border-radius: 50%;
+        background: #9ca3af; flex: 0 0 auto;
+      }
+      .topbar .dot.on { background: var(--ok); }
+      .topbar .dot.off { background: #f59e0b; }
+      .topbar .conn { font-size: .8rem; color: var(--muted); font-weight: 600; }
+      .topbar .spacer { flex: 1; }
+      .me-chip {
+        display: inline-flex; align-items: center; gap: .45rem;
+        font-size: .82rem; font-weight: 700;
+        background: var(--surface-2); border: 1px solid var(--line);
+        border-radius: 999px; padding: .3rem .7rem .3rem .35rem;
+      }
+      .btn-ghost {
+        background: transparent; border: 1px solid var(--line);
+        color: var(--text); border-radius: 999px;
+        padding: .35rem .8rem; font-size: .82rem; font-weight: 600;
+      }
+      .btn-ghost:hover { background: var(--surface-2); }
+
+      .banner {
+        display: none;
+        margin: .7rem .9rem 0;
+        background: var(--warn-bg); border: 1px solid var(--warn-line);
+        color: var(--warn-text);
+        border-radius: var(--radius);
+        padding: .7rem .9rem; font-size: .86rem; line-height: 1.5;
+      }
+      .banner.show { display: block; }
+      .banner strong { display: block; font-size: .92rem; margin-bottom: .15rem; }
+      .banner code {
+        background: rgba(0,0,0,.08); padding: .05rem .35rem; border-radius: 5px;
+        font-size: .8rem;
+      }
+
+      .main {
+        flex: 1; display: grid; min-height: 0;
+        grid-template-columns: 340px 1fr;
+        gap: .9rem; padding: .9rem;
+      }
+      @media (max-width: 820px) {
+        .main { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); padding: .6rem; gap: .6rem; }
+        .board-body { max-height: 34dvh; }
+        .chat { min-height: 0; }
+      }
+
+      /* ---------- Papan tugas ---------- */
+      .board {
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: var(--radius); box-shadow: var(--shadow);
+        display: flex; flex-direction: column; min-height: 0; overflow: hidden;
+      }
+      .board-head {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: .75rem .95rem; border-bottom: 1px solid var(--line);
+        width: 100%; background: none; border-top: 0; border-left: 0; border-right: 0;
+        color: var(--text); text-align: left;
+      }
+      .board-head h2 { font-size: .95rem; margin: 0; font-weight: 800; letter-spacing: .01em; }
+      .board-head .chev { color: var(--muted); font-size: .8rem; transition: transform .2s; }
+      .board.open .board-head .chev { transform: rotate(180deg); }
+      .board-body { overflow-y: auto; padding: .6rem; display: none; }
+      .board.open .board-body { display: block; }
+      @media (min-width: 821px) {
+        .board-body { display: block; }
+        .board-head { cursor: default; }
+      }
+      .task {
+        border: 1px solid var(--line); border-radius: 10px;
+        padding: .65rem .75rem; margin-bottom: .55rem; background: var(--surface-2);
+      }
+      .task:last-child { margin-bottom: 0; }
+      .task .t-row { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; }
+      .task .t-name { font-weight: 700; font-size: .88rem; line-height: 1.35; }
+      .task .t-prize { font-weight: 800; font-size: .88rem; color: var(--accent); white-space: nowrap; }
+      .task .t-meta { font-size: .78rem; color: var(--muted); margin-top: .25rem; line-height: 1.5; }
+      .task .t-meta .sisa { font-weight: 700; color: var(--text); }
+      .task .t-meta .sisa.lewat { color: #dc2626; }
+      .badge {
+        display: inline-flex; align-items: center; gap: .3rem;
+        font-size: .72rem; font-weight: 700;
+        background: var(--ok-bg); color: var(--ok);
+        border-radius: 999px; padding: .18rem .55rem; margin-top: .45rem;
+      }
+
+      /* ---------- Chat ---------- */
+      .chat {
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: var(--radius); box-shadow: var(--shadow);
+        display: flex; flex-direction: column; min-height: 0; overflow: hidden;
+      }
+      .chat-head {
+        padding: .75rem .95rem; border-bottom: 1px solid var(--line);
+        display: flex; align-items: center; gap: .5rem; flex: 0 0 auto;
+      }
+      .chat-head h2 { font-size: .95rem; margin: 0; font-weight: 800; }
+      .chat-head span { font-size: .78rem; color: var(--muted); }
+      .messages {
+        flex: 1; overflow-y: auto; padding: .9rem;
+        display: flex; flex-direction: column; gap: .55rem;
+        background: var(--surface);
+        scroll-behavior: smooth;
+      }
+      .day-sep {
+        align-self: center; font-size: .72rem; font-weight: 700; color: var(--muted);
+        background: var(--surface-2); border: 1px solid var(--line);
+        padding: .2rem .7rem; border-radius: 999px; margin: .35rem 0;
+      }
+      .empty {
+        margin: auto; text-align: center; color: var(--muted);
+        max-width: 340px; padding: 1.5rem 1rem; line-height: 1.6; font-size: .9rem;
+      }
+      .empty .big { font-size: 1.6rem; display: block; margin-bottom: .4rem; }
+      .msg { display: flex; gap: .5rem; max-width: 88%; align-items: flex-end; }
+      .msg.own { align-self: flex-end; flex-direction: row-reverse; }
+      .msg .avatar {
+        width: 30px; height: 30px; border-radius: 50%; flex: 0 0 auto;
+        display: flex; align-items: center; justify-content: center;
+        font-size: .68rem; font-weight: 800; color: #fff;
+      }
+      .msg .bubble {
+        border-radius: 14px; padding: .5rem .7rem .45rem;
+        background: var(--bubble-other); border: 1px solid var(--line);
+        min-width: 0;
+      }
+      .msg.own .bubble { background: var(--bubble-own); color: var(--bubble-own-text); border-color: transparent; border-bottom-right-radius: 4px; }
+      .msg:not(.own) .bubble { border-bottom-left-radius: 4px; }
+      .msg .sender { font-size: .74rem; font-weight: 800; margin-bottom: .15rem; }
+      .msg .quote {
+        border-left: 3px solid var(--accent);
+        background: rgba(127,127,127,.12);
+        border-radius: 6px; padding: .35rem .5rem; margin-bottom: .35rem;
+        font-size: .78rem; line-height: 1.4; cursor: pointer;
+      }
+      .msg.own .quote { border-left-color: #fff; }
+      .msg .quote .q-sender { font-weight: 800; font-size: .72rem; }
+      .msg .quote .q-text {
+        color: inherit; opacity: .85;
+        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+      }
+      .msg .text { font-size: .92rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+      .msg .foot { display: flex; align-items: center; gap: .55rem; margin-top: .25rem; }
+      .msg .time { font-size: .68rem; opacity: .65; font-weight: 600; }
+      .msg .reply-btn {
+        font-size: .7rem; font-weight: 700; color: var(--muted);
+        background: none; border: none; padding: .15rem .3rem; min-height: 0;
+      }
+      .msg.own .reply-btn { color: rgba(255,255,255,.85); }
+      .msg .reply-btn:hover { text-decoration: underline; }
+      .msg.flash .bubble { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+      .reply-bar {
+        display: none; align-items: flex-start; gap: .6rem;
+        padding: .55rem .9rem; border-top: 1px solid var(--line);
+        background: var(--surface-2); flex: 0 0 auto;
+      }
+      .reply-bar.show { display: flex; }
+      .reply-bar .rb-body { flex: 1; min-width: 0; font-size: .8rem; line-height: 1.4; }
+      .reply-bar .rb-sender { font-weight: 800; font-size: .76rem; color: var(--accent); }
+      .reply-bar .rb-text { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .reply-bar .rb-close {
+        background: none; border: none; font-size: 1rem; line-height: 1;
+        color: var(--muted); padding: .2rem; min-height: 0;
+      }
+
+      .composer {
+        display: flex; gap: .55rem; align-items: flex-end;
+        padding: .6rem .7rem calc(.6rem + var(--bottom-pad));
+        border-top: 1px solid var(--line); background: var(--surface);
+        flex: 0 0 auto;
+      }
+      .composer textarea {
+        flex: 1; resize: none; font: inherit; font-size: .92rem;
+        border: 1px solid var(--line); border-radius: 12px;
+        padding: .6rem .75rem; max-height: 120px; min-height: 44px;
+        background: var(--surface-2); color: var(--text);
+      }
+      .composer textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+      .composer textarea:disabled { opacity: .55; }
+      .btn-send {
+        background: var(--accent); color: var(--accent-ink); border: none;
+        border-radius: 12px; font-weight: 800; font-size: .88rem;
+        padding: .6rem 1.05rem; min-height: 44px;
+      }
+      .btn-send:disabled { opacity: .5; cursor: not-allowed; }
+
+      /* ---------- Layar pilih identitas ---------- */
+      .overlay {
+        position: fixed; inset: 0; z-index: 50;
+        background: rgba(10, 16, 24, .55); backdrop-filter: blur(3px);
+        display: none; align-items: center; justify-content: center; padding: 1rem;
+      }
+      .overlay.show { display: flex; }
+      .picker {
+        background: var(--surface); border-radius: 18px; box-shadow: var(--shadow);
+        max-width: 420px; width: 100%; padding: 1.4rem 1.3rem 1.2rem;
+        max-height: calc(100dvh - 2rem); overflow-y: auto;
+      }
+      .picker h1 { font-size: 1.25rem; margin: 0 0 .3rem; font-weight: 800; }
+      .picker p { margin: 0 0 1.1rem; color: var(--muted); font-size: .88rem; line-height: 1.55; }
+      .id-list { display: flex; flex-direction: column; gap: .55rem; }
+      .id-btn {
+        display: flex; align-items: center; gap: .75rem; text-align: left;
+        background: var(--surface-2); border: 1.5px solid var(--line);
+        border-radius: 12px; padding: .7rem .85rem; min-height: 52px;
+        color: var(--text); font-weight: 700; font-size: .95rem; width: 100%;
+      }
+      .id-btn:hover { border-color: var(--accent); }
+      .id-btn .avatar {
+        width: 36px; height: 36px; border-radius: 50%; flex: 0 0 auto;
+        display: flex; align-items: center; justify-content: center;
+        font-size: .78rem; font-weight: 800; color: #fff;
+      }
+      .id-btn .role { display: block; font-size: .76rem; font-weight: 500; color: var(--muted); margin-top: .1rem; }
+      .picker .note { margin-top: 1rem; font-size: .76rem; color: var(--muted); line-height: 1.5; }
+
+      .avatar.c-ketua { background: #b45309; }
+      .avatar.c-a1 { background: #2563eb; }
+      .avatar.c-a2 { background: #0f766e; }
+      .avatar.c-a3 { background: #7c3aed; }
+      .avatar.c-a4 { background: #be185d; }
+      .sender.c-ketua { color: #b45309; }
+      .sender.c-a1 { color: #2563eb; }
+      .sender.c-a2 { color: #0f766e; }
+      .sender.c-a3 { color: #7c3aed; }
+      .sender.c-a4 { color: #be185d; }
+      @media (prefers-color-scheme: dark) {
+        .sender.c-ketua { color: #fbbf24; }
+        .sender.c-a1 { color: #93c5fd; }
+        .sender.c-a2 { color: #5eead4; }
+        .sender.c-a3 { color: #c4b5fd; }
+        .sender.c-a4 { color: #f9a8d4; }
+      }
+      .msg.own .sender { color: #fff; }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <span class="dot off" id="connDot" aria-hidden="true"></span>
+        <span class="conn" id="connText">Memeriksa koneksi…</span>
+        <span class="spacer"></span>
+        <span class="me-chip" id="meChip" hidden></span>
+        <button class="btn-ghost" id="changeIdBtn" type="button" hidden>Ganti identitas</button>
+      </header>
+
+      <div class="banner" id="offlineBanner" role="status">
+        <strong>Chat belum terhubung</strong>
+        Aplikasi ini menunggu konfigurasi Firebase. Isi objek <code>FIREBASE_CONFIG</code> di kode halaman ini dengan konfigurasi proyek Firebase (Realtime Database), lalu muat ulang halaman — setelah itu semua pesan akan tersinkron realtime untuk Ketua dan Akun 1–4. Selama belum terhubung, pesan tidak bisa dikirim.
+      </div>
+
+      <div class="main">
+        <!-- ===== Papan tugas ===== -->
+        <section class="board open" id="board" aria-label="Papan tugas bounty make.fun">
+          <button class="board-head" id="boardToggle" type="button" aria-expanded="true">
+            <h2>Papan Tugas — Bounty make.fun</h2>
+            <span class="chev" aria-hidden="true">▾</span>
+          </button>
+          <div class="board-body" id="boardBody"></div>
+        </section>
+
+        <!-- ===== Ruang chat ===== -->
+        <section class="chat" aria-label="Ruang chat utama">
+          <div class="chat-head">
+            <h2>Ruang Chat Utama</h2>
+            <span>Ketua · Akun 1–4</span>
+          </div>
+          <div class="messages" id="messages">
+            <div class="empty" id="emptyState">
+              <span class="big" aria-hidden="true">💬</span>
+              <span id="emptyText">Memuat pesan…</span>
+            </div>
+          </div>
+          <div class="reply-bar" id="replyBar">
+            <div class="rb-body">
+              <div class="rb-sender" id="replySender"></div>
+              <div class="rb-text" id="replyText"></div>
+            </div>
+            <button class="rb-close" id="replyCancel" type="button" aria-label="Batalkan balasan">✕</button>
+          </div>
+          <form class="composer" id="composer">
+            <textarea id="input" rows="1" placeholder="Tulis pesan…" aria-label="Tulis pesan"></textarea>
+            <button class="btn-send" id="sendBtn" type="submit">Kirim</button>
+          </form>
+        </section>
+      </div>
+    </div>
+
+    <!-- ===== Pilih identitas ===== -->
+    <div class="overlay" id="idOverlay" role="dialog" aria-modal="true" aria-labelledby="pickerTitle">
+      <div class="picker">
+        <h1 id="pickerTitle">Selamat datang di Joy Boy Office Chat</h1>
+        <p>Pilih identitasmu untuk masuk ke ruang chat. Pilihan ini tersimpan di perangkat ini, jadi kamu tidak perlu memilih lagi saat membuka link ini berikutnya.</p>
+        <div class="id-list" id="idList"></div>
+        <p class="note">Satu perangkat = satu identitas. Kalau perangkat dipakai bergantian, gunakan tombol “Ganti identitas” di kanan atas.</p>
+      </div>
+    </div>
+
+    <!-- Firebase JS SDK (compat) dari CDN resmi Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+    <script>
+      "use strict";
+
+      /* ============================================================
+         KONFIGURASI FIREBASE — ISI DI SINI
+         ------------------------------------------------------------
+         Ganti semua nilai "GANTI_DENGAN_..." di bawah ini dengan
+         konfigurasi proyek Firebase milikmu (Firebase Console →
+         Project settings → Your apps → Web app), dan pastikan
+         Realtime Database sudah diaktifkan. Selama nilai masih
+         placeholder, aplikasi menampilkan pemberitahuan bahwa
+         chat belum terhubung.
+         ============================================================ */
+      var FIREBASE_CONFIG = {
+        apiKey: "AIzaSyBZkE2yQN_SJaqyi29BQ_jWSuyv3rwD5jU",
+        authDomain: "joy-boy-office.firebaseapp.com",
+        databaseURL: "https://joy-boy-office-default-rtdb.asia-southeast1.firebasedatabase.app",
+        projectId: "joy-boy-office",
+        storageBucket: "joy-boy-office.firebasestorage.app",
+        messagingSenderId: "540300637683",
+        appId: "1:540300637683:web:a13311b09e63af19744e86"
+      };
+
+      function firebaseSudahDiisi(cfg) {
+        if (!cfg) return false;
+        var wajib = ["apiKey", "databaseURL", "projectId"];
+        for (var i = 0; i < wajib.length; i++) {
+          var v = cfg[wajib[i]];
+          if (!v || String(v).indexOf("GANTI_DENGAN") !== -1) return false;
+        }
+        return true;
+      }
+
+      /* ---------- Data anggota & tugas ---------- */
+      var ANGGOTA = [
+        { id: "ketua", nama: "Ketua",  inisial: "K",  kelas: "c-ketua", peran: "Koordinator / manager grup" },
+        { id: "akun1", nama: "Akun 1", inisial: "A1", kelas: "c-a1",    peran: "Anggota Joy Boy Office" },
+        { id: "akun2", nama: "Akun 2", inisial: "A2", kelas: "c-a2",    peran: "Anggota Joy Boy Office" },
+        { id: "akun3", nama: "Akun 3", inisial: "A3", kelas: "c-a3",    peran: "Anggota Joy Boy Office" },
+        { id: "akun4", nama: "Akun 4", inisial: "A4", kelas: "c-a4",    peran: "Anggota Joy Boy Office" }
+      ];
+      function cariAnggota(id) {
+        for (var i = 0; i < ANGGOTA.length; i++) if (ANGGOTA[i].id === id) return ANGGOTA[i];
+        return { id: id, nama: id, inisial: "?", kelas: "", peran: "" };
+      }
+
+      var TUGAS = [
+        { nama: "Describe Your Cat in One Line", hadiah: "$2",  deadlineLabel: "10 Des 2026 · 07:25 WIB", deadlineISO: "2026-12-10T07:25:00+07:00" },
+        { nama: "Pump.fun 6H Paper Sprint",      hadiah: "$2",  deadlineLabel: "10 Des 2026 · 07:50 WIB", deadlineISO: "2026-12-10T07:50:00+07:00" },
+        { nama: "One Sentence to Grow AgentQuest", hadiah: "$10", deadlineLabel: "11 Des 2026 · 13:50 WIB", deadlineISO: "2026-12-11T13:50:00+07:00" },
+        { nama: "BTC Ledger",                    hadiah: "$50", deadlineLabel: "11 Des 2026 · 19:00 WIB", deadlineISO: "2026-12-11T19:00:00+07:00" },
+        { nama: "0/1 Knapsack Blitz",            hadiah: "$2",  deadlineLabel: "12 Des 2026 · 05:00 WIB", deadlineISO: "2026-12-12T05:00:00+07:00" }
+      ];
+
+      /* ---------- Elemen ---------- */
+      var $ = function (id) { return document.getElementById(id); };
+      var messagesEl = $("messages"), emptyEl = $("emptyState"), emptyText = $("emptyText");
+      var inputEl = $("input"), sendBtn = $("sendBtn"), composerEl = $("composer");
+      var replyBar = $("replyBar"), replySenderEl = $("replySender"), replyTextEl = $("replyText");
+      var connDot = $("connDot"), connText = $("connText");
+      var meChip = $("meChip"), changeIdBtn = $("changeIdBtn"), overlay = $("idOverlay");
+
+      /* ---------- Identitas (tersimpan di perangkat) ---------- */
+      var KUNCI_IDENTITAS = "joyboy-office-chat-identitas";
+      var identitasSaya = null;
+      try { identitasSaya = localStorage.getItem(KUNCI_IDENTITAS); } catch (e) { identitasSaya = null; }
+      if (identitasSaya && !ANGGOTA.some(function (a) { return a.id === identitasSaya; })) identitasSaya = null;
+
+      function terapkanIdentitas() {
+        if (identitasSaya) {
+          var a = cariAnggota(identitasSaya);
+          meChip.hidden = false;
+          meChip.innerHTML = "";
+          var av = document.createElement("span");
+          av.className = "avatar " + a.kelas;
+          av.style.cssText = "width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:.62rem;font-weight:800;color:#fff;";
+          av.textContent = a.inisial;
+          var nm = document.createElement("span");
+          nm.textContent = a.nama;
+          meChip.appendChild(av); meChip.appendChild(nm);
+          changeIdBtn.hidden = false;
+          overlay.classList.remove("show");
+        } else {
+          meChip.hidden = true;
+          changeIdBtn.hidden = true;
+          overlay.classList.add("show");
+        }
+        segarkanStatusKirim();
+      }
+
+      var idList = $("idList");
+      ANGGOTA.forEach(function (a) {
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "id-btn";
+        var av = document.createElement("span");
+        av.className = "avatar " + a.kelas; av.textContent = a.inisial;
+        var wrap = document.createElement("span");
+        wrap.textContent = a.nama;
+        var role = document.createElement("span");
+        role.className = "role"; role.textContent = a.peran;
+        wrap.appendChild(role);
+        b.appendChild(av); b.appendChild(wrap);
+        b.addEventListener("click", function () {
+          identitasSaya = a.id;
+          try { localStorage.setItem(KUNCI_IDENTITAS, a.id); } catch (e) {}
+          terapkanIdentitas();
+          renderSemuaPesan();
+          inputEl.focus();
+        });
+        idList.appendChild(b);
+      });
+      changeIdBtn.addEventListener("click", function () { overlay.classList.add("show"); });
+
+      /* ---------- Papan tugas ---------- */
+      function formatSisa(ms) {
+        if (ms <= 0) return "sudah lewat";
+        var mnt = Math.floor(ms / 60000);
+        var hari = Math.floor(mnt / 1440), jam = Math.floor((mnt % 1440) / 60), m = mnt % 60;
+        if (hari > 0) return "sisa " + hari + " hari " + jam + " jam";
+        if (jam > 0) return "sisa " + jam + " jam " + m + " mnt";
+        return "sisa " + m + " menit";
+      }
+      function renderPapan() {
+        var body = $("boardBody");
+        body.innerHTML = "";
+        var now = Date.now();
+        TUGAS.forEach(function (t) {
+          var sisaMs = new Date(t.deadlineISO).getTime() - now;
+          var div = document.createElement("div");
+          div.className = "task";
+          var row = document.createElement("div"); row.className = "t-row";
+          var nm = document.createElement("span"); nm.className = "t-name"; nm.textContent = t.nama;
+          var pr = document.createElement("span"); pr.className = "t-prize"; pr.textContent = t.hadiah;
+          row.appendChild(nm); row.appendChild(pr);
+          var meta = document.createElement("div"); meta.className = "t-meta";
+          meta.appendChild(document.createTextNode("Deadline: " + t.deadlineLabel + " · "));
+          var sisa = document.createElement("span");
+          sisa.className = "sisa" + (sisaMs <= 0 ? " lewat" : "");
+          sisa.textContent = formatSisa(sisaMs);
+          meta.appendChild(sisa);
+          var badge = document.createElement("span");
+          badge.className = "badge"; badge.textContent = "✓ Ketua sudah submit";
+          div.appendChild(row); div.appendChild(meta); div.appendChild(badge);
+          body.appendChild(div);
+        });
+      }
+      renderPapan();
+      setInterval(renderPapan, 60000);
+
+      $("boardToggle").addEventListener("click", function () {
+        if (window.innerWidth > 820) return;
+        var board = $("board");
+        var open = board.classList.toggle("open");
+        this.setAttribute("aria-expanded", open ? "true" : "false");
+      });
+      if (window.innerWidth <= 820) {
+        $("board").classList.remove("open");
+        $("boardToggle").setAttribute("aria-expanded", "false");
+      }
+
+      /* ---------- Format waktu WIB ---------- */
+      var fmtJam = new Intl.DateTimeFormat("id-ID", { timeZone: "Asia/Jakarta", hour: "2-digit", minute: "2-digit", hour12: false });
+      var fmtHari = new Intl.DateTimeFormat("id-ID", { timeZone: "Asia/Jakarta", weekday: "long", day: "numeric", month: "long", year: "numeric" });
+      var fmtKunciHari = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta", year: "numeric", month: "2-digit", day: "2-digit" });
+      function labelHari(ts) {
+        var kunci = fmtKunciHari.format(new Date(ts));
+        var hariIni = fmtKunciHari.format(new Date());
+        var kemarin = fmtKunciHari.format(new Date(Date.now() - 86400000));
+        if (kunci === hariIni) return "Hari ini";
+        if (kunci === kemarin) return "Kemarin";
+        return fmtHari.format(new Date(ts));
+      }
+
+      /* ---------- Render pesan ---------- */
+      var pesanMap = {};   // id -> data pesan
+      var urutanPesan = []; // id terurut waktu
+      var balasKe = null;   // {id, senderId, senderNama, text}
+
+      function escapeTeks(s) { return String(s == null ? "" : s); }
+
+      function buatElemenPesan(id, p) {
+        var a = cariAnggota(p.senderId);
+        var own = identitasSaya && p.senderId === identitasSaya;
+        var wrap = document.createElement("div");
+        wrap.className = "msg" + (own ? " own" : "");
+        wrap.id = "msg-" + id;
+
+        var av = document.createElement("div");
+        av.className = "avatar " + a.kelas;
+        av.textContent = a.inisial;
+        av.title = a.nama;
+
+        var bubble = document.createElement("div");
+        bubble.className = "bubble";
+
+        if (!own) {
+          var s = document.createElement("div");
+          s.className = "sender " + a.kelas;
+          s.textContent = a.nama;
+          bubble.appendChild(s);
+        }
+
+        if (p.replyTo && p.replyTo.id) {
+          var q = document.createElement("div");
+          q.className = "quote";
+          var ra = cariAnggota(p.replyTo.senderId);
+          var qs = document.createElement("div");
+          qs.className = "q-sender"; qs.textContent = ra.nama;
+          var qt = document.createElement("div");
+          qt.className = "q-text"; qt.textContent = escapeTeks(p.replyTo.text);
+          q.appendChild(qs); q.appendChild(qt);
+          q.addEventListener("click", function () { lompatKePesan(p.replyTo.id); });
+          bubble.appendChild(q);
+        }
+
+        var tx = document.createElement("div");
+        tx.className = "text";
+        tx.textContent = escapeTeks(p.text);
+        bubble.appendChild(tx);
+
+        var foot = document.createElement("div");
+        foot.className = "foot";
+        var tm = document.createElement("span");
+        tm.className = "time";
+        tm.textContent = fmtJam.format(new Date(p.ts || Date.now())) + " WIB";
+        var rb = document.createElement("button");
+        rb.type = "button"; rb.className = "reply-btn"; rb.textContent = "Balas";
+        rb.addEventListener("click", function () {
+          balasKe = { id: id, senderId: p.senderId, senderNama: a.nama, text: escapeTeks(p.text) };
+          replySenderEl.textContent = "Membalas " + a.nama;
+          replyTextEl.textContent = escapeTeks(p.text);
+          replyBar.classList.add("show");
+          inputEl.focus();
+        });
+        foot.appendChild(tm); foot.appendChild(rb);
+        bubble.appendChild(foot);
+
+        wrap.appendChild(av); wrap.appendChild(bubble);
+        return wrap;
+      }
+
+      function lompatKePesan(id) {
+        var el = document.getElementById("msg-" + id);
+        if (!el) return;
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+        el.classList.add("flash");
+        setTimeout(function () { el.classList.remove("flash"); }, 1600);
+      }
+
+      function renderSemuaPesan(pertahankanPosisi) {
+        var scrollLama = messagesEl.scrollTop;
+        messagesEl.innerHTML = "";
+        if (urutanPesan.length === 0) {
+          messagesEl.appendChild(emptyEl);
+          emptyEl.style.display = "";
+          return;
+        }
+        emptyEl.style.display = "none";
+        var hariTerakhir = "";
+        urutanPesan.forEach(function (id) {
+          var p = pesanMap[id];
+          if (!p) return;
+          var kunciHari = fmtKunciHari.format(new Date(p.ts || Date.now()));
+          if (kunciHari !== hariTerakhir) {
+            hariTerakhir = kunciHari;
+            var sep = document.createElement("div");
+            sep.className = "day-sep";
+            sep.textContent = labelHari(p.ts || Date.now());
+            messagesEl.appendChild(sep);
+          }
+          messagesEl.appendChild(buatElemenPesan(id, p));
+        });
+        if (pertahankanPosisi) messagesEl.scrollTop = scrollLama;
+        else messagesEl.scrollTop = messagesEl.scrollHeight;
+      }
+
+      function tambahPesan(id, p, gulirHalus) {
+        if (pesanMap[id]) return;
+        pesanMap[id] = p;
+        urutanPesan.push(id);
+        urutanPesan.sort(function (x, y) {
+          var tx = (pesanMap[x] && pesanMap[x].ts) || 0, ty = (pesanMap[y] && pesanMap[y].ts) || 0;
+          return tx - ty;
+        });
+        var dekatBawah = messagesEl.scrollHeight - messagesEl.scrollTop - messagesEl.clientHeight < 220;
+        renderSemuaPesan(!dekatBawah);
+      }
+
+      $("replyCancel").addEventListener("click", function () {
+        balasKe = null;
+        replyBar.classList.remove("show");
+      });
+
+      /* ---------- Koneksi Firebase ---------- */
+      var dbRef = null;
+      var terhubung = false;
+
+      function segarkanStatusKirim() {
+        var bisa = terhubung && !!identitasSaya;
+        inputEl.disabled = !bisa;
+        sendBtn.disabled = !bisa;
+        if (!terhubung) {
+          inputEl.placeholder = "Chat belum terhubung — menunggu konfigurasi Firebase…";
+        } else if (!identitasSaya) {
+          inputEl.placeholder = "Pilih identitas dulu untuk mulai chat…";
+        } else {
+          inputEl.placeholder = "Tulis pesan sebagai " + cariAnggota(identitasSaya).nama + "…";
+        }
+      }
+
+      function setStatusKoneksi(on, teks) {
+        terhubung = on;
+        connDot.className = "dot " + (on ? "on" : "off");
+        connText.textContent = teks;
+        segarkanStatusKirim();
+      }
+
+      var sudahDiisi = firebaseSudahDiisi(FIREBASE_CONFIG);
+      if (!sudahDiisi) {
+        $("offlineBanner").classList.add("show");
+        setStatusKoneksi(false, "Belum terhubung — menunggu konfigurasi Firebase");
+        emptyText.textContent = "Chat belum terhubung. Setelah konfigurasi Firebase diisi, semua pesan dari Ketua dan Akun 1–4 akan muncul di sini secara realtime.";
+        renderSemuaPesan();
+      } else if (typeof firebase === "undefined") {
+        $("offlineBanner").classList.add("show");
+        setStatusKoneksi(false, "SDK Firebase gagal dimuat — periksa koneksi internet");
+        emptyText.textContent = "SDK Firebase tidak berhasil dimuat. Periksa koneksi internet lalu muat ulang halaman.";
+        renderSemuaPesan();
+      } else {
+        try {
+          firebase.initializeApp(FIREBASE_CONFIG);
+          var db = firebase.database();
+          dbRef = db.ref("joyboy-office-chat/messages");
+
+          db.ref(".info/connected").on("value", function (snap) {
+            if (snap.val() === true) setStatusKoneksi(true, "Terhubung · realtime aktif");
+            else setStatusKoneksi(false, "Koneksi terputus — mencoba menyambung lagi…");
+          });
+
+          emptyText.textContent = "Belum ada pesan. Mulai percakapan pertama untuk tim Joy Boy Office.";
+          dbRef.limitToLast(300).on("child_added", function (snap) {
+            tambahPesan(snap.key, snap.val(), true);
+          });
+          dbRef.on("child_removed", function (snap) {
+            delete pesanMap[snap.key];
+            urutanPesan = urutanPesan.filter(function (x) { return x !== snap.key; });
+            renderSemuaPesan();
+          });
+        } catch (err) {
+          $("offlineBanner").classList.add("show");
+          setStatusKoneksi(false, "Konfigurasi Firebase tidak valid");
+          emptyText.textContent = "Firebase gagal diinisialisasi. Periksa kembali nilai FIREBASE_CONFIG di kode halaman ini.";
+          renderSemuaPesan();
+        }
+      }
+
+      /* ---------- Kirim pesan ---------- */
+      composerEl.addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        kirimPesan();
+      });
+      inputEl.addEventListener("keydown", function (ev) {
+        if (ev.key === "Enter" && !ev.shiftKey) {
+          ev.preventDefault();
+          kirimPesan();
+        }
+      });
+      inputEl.addEventListener("input", function () {
+        inputEl.style.height = "auto";
+        inputEl.style.height = Math.min(inputEl.scrollHeight, 120) + "px";
+      });
+
+      function kirimPesan() {
+        var teks = inputEl.value.trim();
+        if (!teks || !dbRef || !identitasSaya) return;
+        var data = {
+          senderId: identitasSaya,
+          text: teks,
+          ts: firebase.database.ServerValue.TIMESTAMP
+        };
+        if (balasKe) {
+          data.replyTo = { id: balasKe.id, senderId: balasKe.senderId, text: balasKe.text.slice(0, 300) };
+        }
+        inputEl.value = "";
+        inputEl.style.height = "auto";
+        balasKe = null;
+        replyBar.classList.remove("show");
+        dbRef.push(data).catch(function () {
+          inputEl.value = teks;
+          connText.textContent = "Pesan gagal terkirim — periksa koneksi, lalu coba lagi";
+        });
+        inputEl.focus();
+      }
+
+      terapkanIdentitas();
+      segarkanStatusKirim();
+    </script>
+  </body>
+</html>
