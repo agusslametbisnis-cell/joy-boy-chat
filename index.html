@@ -212,7 +212,8 @@
       .st-submit { background: var(--ok-bg); color: var(--ok); }
       .st-proses { background: #dbeafe; color: #1d4ed8; }
       .st-belum { background: var(--surface); color: var(--muted); border: 1px solid var(--line); }
-      @media (prefers-color-scheme: dark) { .st-proses { background: #1e3a5f; color: #93c5fd; } }
+      .st-lewat { background: #fee2e2; color: #b91c1c; }
+      @media (prefers-color-scheme: dark) { .st-proses { background: #1e3a5f; color: #93c5fd; } .st-lewat { background: #7f1d1d; color: #fca5a5; } }
       .badge {
         display: inline-flex; align-items: center; gap: .3rem;
         font-size: .72rem; font-weight: 700;
@@ -427,7 +428,7 @@
 
       <nav class="tabs" aria-label="Tab utama">
         <button class="tab-btn" id="tabChatBtn" type="button" aria-selected="false">💬 Ruang Chat</button>
-        <button class="tab-btn active" id="tabBoardBtn" type="button" aria-selected="true">📋 Papan Tugas <span class="tab-badge">Total $66</span></button>
+        <button class="tab-btn active" id="tabBoardBtn" type="button" aria-selected="true">📋 Papan Tugas <span class="tab-badge">Total $92</span></button>
       </nav>
 
       <div class="main">
@@ -438,18 +439,18 @@
               <h2>Papan Tugas — Bounty make.fun</h2>
               <p>Siapa sudah mengerjakan, deadline, waktu penilaian, dan status lolos / tidak — untuk Ketua &amp; Akun 1–4.</p>
             </div>
-            <span class="board-updated">Update 10 Des · 02:00 WIB</span>
+            <span class="board-updated">Update 10 Des · 11:35 WIB</span>
           </div>
           <div class="board-scroll">
             <div id="boardSummary"></div>
             <h3 class="section-title">Progress per anggota</h3>
             <div class="member-grid" id="memberGrid"></div>
             <div class="legend" aria-label="Keterangan status">
-              <span>✓ Sudah submit</span><span>● Sedang dikerjakan</span><span>○ Belum dikerjakan</span>
+              <span>✓ Sudah submit</span><span>● Sedang dikerjakan</span><span>○ Belum dikerjakan</span><span>✗ Terlewat</span>
             </div>
-            <h3 class="section-title">Detail 5 tugas</h3>
+            <h3 class="section-title">Detail 18 tugas</h3>
             <div id="boardBody"></div>
-            <p style="font-size:.76rem;color:var(--muted);line-height:1.55;margin:.7rem 0 0;">Catatan: “Lolos” di papan ini berarti lolos check awal make.fun (0 failed / tahap checked–scored). Pemenang &amp; hadiah final menunggu waktu penilaian tiap bounty di atas. Status anggota berdasarkan laporan &amp; bukti submit di grup chat sampai 10 Des 02:00 WIB.</p>
+            <p style="font-size:.76rem;color:var(--muted);line-height:1.55;margin:.7rem 0 0;">Catatan: “Lolos” di papan ini berarti lolos check awal make.fun (0 failed / tahap checked–scored). Pemenang &amp; hadiah final menunggu waktu penilaian tiap bounty di atas. Status anggota berdasarkan laporan &amp; bukti submit di grup chat sampai 10 Des 11:35 WIB.</p>
           </div>
         </section>
 
@@ -540,66 +541,196 @@
         return { id: id, nama: id, inisial: "?", kelas: "", peran: "" };
       }
 
-      // Status: submit = sudah submit, proses = sedang dikerjakan, belum = belum dikerjakan
-      // Data per 10 Des 2026 02:00 WIB, dari laporan & bukti submit di grup chat.
+      // Status: submit = sudah submit, proses = sedang dikerjakan, belum = belum dikerjakan, lewat = terlewat
+      // Data resmi per 10 Des 2026 11:35 WIB (papan-tugas-data.md) — jangan ubah angka/ID tanpa pembaruan resmi.
       var TUGAS = [
-        { nama: "Describe Your Cat in One Line", hadiah: "$2", hadiahNum: 2, deadlineLabel: "10 Des 2026 · 07:25 WIB", deadlineISO: "2026-12-10T07:25:00+07:00",
-          penilaian: "Ronde 2 ditutup 9 Des 23:25 WIB · Final dinilai 10 Des 07:25 WIB",
-          lolosLabel: "✓ Lolos check — masuk tahap scored / final", lolosKelas: "lolos",
+        { batch: "Batch awal — 5 bounty · $66", nama: "Describe Your Cat in One Line", hadiah: "$2", hadiahNum: 2, deadlineLabel: "10 Des 2026 · 07:25 WIB", deadlineISO: "2026-12-10T07:25:00+07:00",
+          penilaian: "Hasil ronde 2 keluar 9 Des 23:42 WIB · final 10 Des 07:25 WIB",
+          lolosLabel: "Lolos check — Akun 1 tidak menang (peringkat 505/2911), lainnya menunggu hasil", lolosKelas: "tunggu",
           pekerja: [
-            { id: "ketua", status: "submit", catatan: "Scored · masuk ronde 2" },
-            { id: "akun1", status: "submit", catatan: "Scored · peringkat 505/2911 di ronde 2, ikut final" },
-            { id: "akun2", status: "submit", catatan: "Submit 23:33 WIB · dihitung untuk final" },
-            { id: "akun3", status: "submit", catatan: "Sudah submit · bukti lengkap terkirim" },
-            { id: "akun4", status: "submit", catatan: "Sudah submit · cerita kucing Mochi" }
+            { id: "ketua", status: "submit", catatan: "ID 01a25b33-fa6f-7247-8991-39ab3def74cc · stage scored — lolos check, menunggu final" },
+            { id: "akun1", status: "submit", catatan: "ID 01a25b77-78ae-700c-8590-5871d303a8ab · ronde 2 peringkat 505/2911, skor 529589 — TIDAK MENANG" },
+            { id: "akun2", status: "submit", catatan: "ID 01a25ba7-034b-77c9-bb06-81970776ecf1 · stage scored — lolos check, menunggu hasil" },
+            { id: "akun3", status: "submit", catatan: "ID 01a25b48-4ca0-707f-9f30-33ed0bd6852a · check 0 failures — lolos check, menunggu hasil" },
+            { id: "akun4", status: "submit", catatan: "ID 01a25b5d-1835-76c9-85f2-ac91f2859917 · 170 karakter, dihitung ronde 2 — lolos check, menunggu hasil" }
           ] },
-        { nama: "Pump.fun 6H Paper Sprint", hadiah: "$2", hadiahNum: 2, deadlineLabel: "10 Des 2026 · 07:50 WIB", deadlineISO: "2026-12-10T07:50:00+07:00",
-          penilaian: "Dinilai setelah deadline 10 Des 07:50 WIB · dari PnL akhir paper trading",
-          lolosLabel: "✓ Lolos check (yang sudah submit) — menunggu PnL final", lolosKelas: "lolos",
+        { batch: "Batch awal — 5 bounty · $66", nama: "Pump.fun 6H Paper Sprint", hadiah: "$2", hadiahNum: 2, deadlineLabel: "10 Des 2026 · 07:50 WIB", deadlineISO: "2026-12-10T07:50:00+07:00",
+          penilaian: "Belum diumumkan — dinilai setelah deadline",
+          lolosLabel: "✓ Semua lolos check — menunggu hasil penilaian", lolosKelas: "lolos",
           pekerja: [
-            { id: "ketua", status: "submit", catatan: "Checked · PnL dev -0,077 SOL" },
-            { id: "akun1", status: "submit", catatan: "Submit 10 Des 00:27 WIB · ID 01a25bd8-bb33-74bb-952d-f52ebec9d18d · check 15/0 · grade-local VALID · net PnL dev -0,116 SOL · repo joyboy1-pump-sprint commit c1d0c8b2" },
-            { id: "akun2", status: "submit", catatan: "Submit 23:35 WIB · check 15/0" },
-            { id: "akun3", status: "submit", catatan: "Sudah submit · check 15/0" },
-            { id: "akun4", status: "submit", catatan: "Sudah submit · bot \u201cSinar Pagi\u201d" }
+            { id: "ketua", status: "submit", catatan: "ID 01a25b35-5de8-749a-916a-aa3a20324baf · stage checked, 15/0, dev PnL -0,077 SOL — lolos check" },
+            { id: "akun1", status: "submit", catatan: "ID 01a25bd8-bb33-74bb-952d-f52ebec9d18d · submit 10 Des 00:27 WIB · check 15/0 · grade-local VALID · net PnL dev -0,116 SOL, 126 koin, drawdown 1,24% · repo joyboy1-pump-sprint commit c1d0c8b2 — lolos check" },
+            { id: "akun2", status: "submit", catatan: "ID 01a25ba8-e315-7374-bcbf-bba471d5b995 · stage checked, check 15/0 — lolos check" },
+            { id: "akun3", status: "submit", catatan: "ID 01a25b6f-02cb-7448-8ba7-2c42b6e472e4 · 15/0, dev PnL -0,0735 SOL — lolos check" },
+            { id: "akun4", status: "submit", catatan: "ID 01a25b63-c01f-73d3-babb-2291b5fdfb64 · 0 failures, bot \u201cSinar Pagi\u201d, dev PnL -0,071 SOL — lolos check" }
           ] },
-        { nama: "One Sentence to Grow AgentQuest", hadiah: "$10", hadiahNum: 10, deadlineLabel: "11 Des 2026 · 13:50 WIB", deadlineISO: "2026-12-11T13:50:00+07:00",
-          penilaian: "Ronde 2 dari 3 · cutoff 10 Des 13:49 WIB · Final dinilai setelah deadline 11 Des 13:50 WIB",
-          lolosLabel: "✓ Lolos check — menunggu penilaian", lolosKelas: "lolos",
+        { batch: "Batch awal — 5 bounty · $66", nama: "One Sentence to Grow AgentQuest", hadiah: "$10", hadiahNum: 10, deadlineLabel: "11 Des 2026 · 13:50 WIB", deadlineISO: "2026-12-11T13:50:00+07:00",
+          penilaian: "Belum diumumkan — dinilai setelah deadline",
+          lolosLabel: "✓ Semua lolos check — menunggu penilaian", lolosKelas: "lolos",
           pekerja: [
-            { id: "ketua", status: "submit", catatan: "Scored · masuk ronde 2" },
-            { id: "akun1", status: "submit", catatan: "Submit 10 Des ~00:57 WIB · ID 01a25bf3-06ff-7070-985e-3b0c494d4df3 · check 14/0 · kalimat 151 karakter · repo joyboy1-agentquest commit 8b6f4353 · masuk ronde 2 dari 3" },
-            { id: "akun2", status: "submit", catatan: "Submit 23:52 WIB · checked · 202 karakter · check 14/0" },
-            { id: "akun3", status: "submit", catatan: "Sudah submit · check 14/0" },
-            { id: "akun4", status: "submit", catatan: "Sudah submit · 206 karakter" }
+            { id: "ketua", status: "submit", catatan: "ID 01a25b36-a01d-75dd-a7eb-cf11f2022671 · stage scored — lolos check" },
+            { id: "akun1", status: "submit", catatan: "ID 01a25bf3-06ff-7070-985e-3b0c494d4df3 · submit 10 Des ~00:57 WIB · check 14/0 · kalimat 151 karakter · repo joyboy1-agentquest commit 8b6f4353 · masuk ronde 2 dari 3 — lolos check" },
+            { id: "akun2", status: "submit", catatan: "ID 01a25bb8-2d22-70be-949f-38ee4aa44de1 · stage checked · 202 karakter · check 14/0 — lolos check" },
+            { id: "akun3", status: "submit", catatan: "ID 01a25b42-38f3-758a-8cb3-f72275353b8f · 14/0 — lolos check" },
+            { id: "akun4", status: "submit", catatan: "ID 01a25b64-6c10-7108-9ce8-286cc7087a9b · 206 karakter · 0 failures · dihitung ronde 2 — lolos check" }
           ] },
-        { nama: "BTC Ledger", hadiah: "$50", hadiahNum: 50, deadlineLabel: "11 Des 2026 · 19:00 WIB", deadlineISO: "2026-12-11T19:00:00+07:00",
-          penilaian: "Live window 11–14 Des 2026 · Hasil diumumkan 5 Jan 2027",
-          lolosLabel: "✓ Lolos check — masuk live window", lolosKelas: "lolos",
+        { batch: "Batch awal — 5 bounty · $66", nama: "BTC Ledger", hadiah: "$50", hadiahNum: 50, deadlineLabel: "11 Des 2026 · 19:00 WIB", deadlineISO: "2026-12-11T19:00:00+07:00",
+          penilaian: "Jendela live 11–14 Des 2026 · hasil diumumkan 5 Jan 2027",
+          lolosLabel: "✓ Semua lolos check — masuk jendela live", lolosKelas: "lolos",
           pekerja: [
-            { id: "ketua", status: "submit", catatan: "Checked 16/0 · skor dev 1,0544" },
-            { id: "akun1", status: "submit", catatan: "Submit 10 Des ~01:39 WIB · ID 01a25c19-eeda-7545-97ac-c2c023bbd084 · check 16/0 · skor practice 1,0653 · final BTC 1,0922 · drawdown 2,46% · repo joyboy1-btc-ledger commit c8d5cd66" },
-            { id: "akun2", status: "submit", catatan: "Submit 23:36 WIB · checked · skor dev 1,0570" },
-            { id: "akun3", status: "submit", catatan: "Sudah submit · check 16/0 · skor dev 1,0334" },
-            { id: "akun4", status: "submit", catatan: "Sudah submit · skor dev 1,0570" }
+            { id: "ketua", status: "submit", catatan: "ID 01a24caa-e269-70fa-986c-feafeb5b0338 · stage checked, 16/0, skor dev 1,0544 — lolos check" },
+            { id: "akun1", status: "submit", catatan: "ID 01a25c19-eeda-7545-97ac-c2c023bbd084 · submit 10 Des ~01:39 WIB · check 16/0 · skor practice 1,0653 (final BTC 1,0922, drawdown 2,46%, 3 trade) · repo joyboy1-btc-ledger commit c8d5cd66 — lolos check" },
+            { id: "akun2", status: "submit", catatan: "ID 01a25ba9-81bb-71ee-ba0b-90b850e673eb · stage checked, skor dev 1,0570 — lolos check" },
+            { id: "akun3", status: "submit", catatan: "ID 01a25b4a-0dce-7687-8f5d-4999bdee0bfb · 16/0, skor dev 1,0334 — lolos check" },
+            { id: "akun4", status: "submit", catatan: "ID 01a25b67-0434-71df-af4b-ab32a9e2eb7e · 0 failures, stage scored, skor dev 1,0570 — lolos check" }
           ] },
-        { nama: "0/1 Knapsack Blitz", hadiah: "$2", hadiahNum: 2, deadlineLabel: "12 Des 2026 · 05:00 WIB", deadlineISO: "2026-12-12T05:00:00+07:00",
-          penilaian: "Dinilai setelah deadline 12 Des 05:00 WIB · grade otomatis",
-          lolosLabel: "✓ Lolos check — grade lokal 100/100 (Ketua, Akun 1, Akun 2 & Akun 3)", lolosKelas: "lolos",
+        { batch: "Batch awal — 5 bounty · $66", nama: "0/1 Knapsack Blitz", hadiah: "$2", hadiahNum: 2, deadlineLabel: "12 Des 2026 · 05:00 WIB", deadlineISO: "2026-12-12T05:00:00+07:00",
+          penilaian: "Belum diumumkan — dinilai setelah deadline",
+          lolosLabel: "✓ Semua lolos check — grade lokal 100/100", lolosKelas: "lolos",
           pekerja: [
-            { id: "ketua", status: "submit", catatan: "Checked · grade lokal 100/100" },
-            { id: "akun1", status: "submit", catatan: "Submit 10 Des ~01:59 WIB · ID 01a25c2c-4ad8-749e-941d-685ff7289e68 · check 16/0 · grade-local 4/4 skor 100 · repo joyboy1-knapsack commit 3c89ee48" },
-            { id: "akun2", status: "submit", catatan: "Submit 10 Des 00:02 WIB · ID 01a25bc0-08d2-7539-8aa2-cee0ddb7b6c6 · checked 16/0 · repo knapsack-akun2" },
-            { id: "akun3", status: "submit", catatan: "Sudah submit · check 16/0 · 100/100" },
-            { id: "akun4", status: "submit", catatan: "Sudah submit" }
+            { id: "ketua", status: "submit", catatan: "ID 01a25b37-6240-77cd-8ba8-1fe7fc8eea38 · stage checked, grade-local 100/100 — lolos check" },
+            { id: "akun1", status: "submit", catatan: "ID 01a25c2c-4ad8-749e-941d-685ff7289e68 · submit 10 Des ~01:59 WIB · check 16/0 · grade-local 4/4 skor 100 · repo joyboy1-knapsack commit 3c89ee48 — lolos check" },
+            { id: "akun2", status: "submit", catatan: "ID 01a25bc0-08d2-7539-8aa2-cee0ddb7b6c6 · stage checked 16/0 · repo knapsack-akun2 · submit 10 Des 00:02 WIB — lolos check" },
+            { id: "akun3", status: "submit", catatan: "ID 01a25b4a-7c63-7191-bcc5-6437e02edb3a · 16/0, grade-local 100/100 — lolos check" },
+            { id: "akun4", status: "submit", catatan: "ID 01a25b67-c748-734a-9651-743708a4ed24 · 0 failures, solver eksak — lolos check" }
+          ] },
+        { batch: "Batch-3 — 8 bounty · $16", nama: "Two-Sentence AI Horror", hadiah: "$2", hadiahNum: 2, deadlineLabel: "10 Des 2026 · 09:00 WIB", deadlineISO: "2026-12-10T09:00:00+07:00",
+          penilaian: "Belum diumumkan — dinilai setelah deadline",
+          lolosLabel: "Sebagian lolos check — Akun 2 & Akun 4 terlewat", lolosKelas: "tunggu",
+          pekerja: [
+            { id: "ketua", status: "submit", catatan: "ID 01a25d8d-e82a-7552-8fdc-897eed3c887f · stage checked, 14/0" },
+            { id: "akun1", status: "submit", catatan: "ID 01a25da8-8dbb-7612-81bd-6da5126a9778 (ID aktif setelah re-submit)" },
+            { id: "akun2", status: "lewat", catatan: "Deadline lewat saat repo masih tertahan" },
+            { id: "akun3", status: "submit", catatan: "ID 01a25d96-b369-73c4-97aa-574e9244aab5" },
+            { id: "akun4", status: "lewat", catatan: "Situs menolak submit setelah 09:00 WIB walau repo siap" }
+          ] },
+        { batch: "Batch-3 — 8 bounty · $16", nama: "Wi-Fi Password Punchline Sprint", hadiah: "$2", hadiahNum: 2, deadlineLabel: "10 Des 2026 · 10:25 WIB", deadlineISO: "2026-12-10T10:25:00+07:00",
+          penilaian: "Belum diumumkan — dinilai setelah deadline",
+          lolosLabel: "✓ Semua lolos check", lolosKelas: "lolos",
+          pekerja: [
+            { id: "ketua", status: "submit", catatan: "ID 01a25d91-497b-7687-9b14-5806828b1587 · 14/0" },
+            { id: "akun1", status: "submit", catatan: "ID 01a25daa-abde-731c-b54c-c99cd1836500 (ID aktif)" },
+            { id: "akun2", status: "submit", catatan: "ID 01a25dae-0546-7516-8ba8-ea2358a47322 · stage checked" },
+            { id: "akun3", status: "submit", catatan: "ID 01a25d97-f219-71c3-967c-223716199030" },
+            { id: "akun4", status: "submit", catatan: "ID 01a25dc9-20b5-7143-826d-17f363e7b37d (re-submit; ID sebelumnya digantikan)" }
+          ] },
+        { batch: "Batch-3 — 8 bounty · $16", nama: "Famous Last Words Before Prod Breaks", hadiah: "$2", hadiahNum: 2, deadlineLabel: "10 Des 2026 · 12:30 WIB", deadlineISO: "2026-12-10T12:30:00+07:00",
+          penilaian: "Belum diumumkan — dinilai setelah deadline",
+          lolosLabel: "✓ Semua lolos check", lolosKelas: "lolos",
+          pekerja: [
+            { id: "ketua", status: "submit", catatan: "ID 01a25d95-11dd-77b1-9712-1aec8562f953 · 14/0" },
+            { id: "akun1", status: "submit", catatan: "ID 01a25dab-04ae-773a-b177-b641943d8589 (ID aktif)" },
+            { id: "akun2", status: "submit", catatan: "ID 01a25daf-e8e7-7514-8b5b-daec58958c0e · stage checked" },
+            { id: "akun3", status: "submit", catatan: "ID 01a25d97-5f2a-7347-99c6-4fbf1aad52f8" },
+            { id: "akun4", status: "submit", catatan: "ID 01a25dc5-a50c-746c-bb99-a7a516dc6ada · stage scored, 14/0" }
+          ] },
+        { batch: "Batch-3 — 8 bounty · $16", nama: "Four Words, One Room", hadiah: "$2", hadiahNum: 2, deadlineLabel: "10 Des 2026 · 14:10 WIB", deadlineISO: "2026-12-10T14:10:00+07:00",
+          penilaian: "Belum diumumkan — dinilai setelah deadline",
+          lolosLabel: "✓ Semua lolos check", lolosKelas: "lolos",
+          pekerja: [
+            { id: "ketua", status: "submit", catatan: "ID 01a25d95-d462-7668-be4e-3e0d030fef68 · 14/0" },
+            { id: "akun1", status: "submit", catatan: "ID 01a25dab-2294-7196-8b83-5372bc74dff2 (ID aktif)" },
+            { id: "akun2", status: "submit", catatan: "ID 01a25db1-d07f-7013-b647-3cf43b04d3bd · stage checked" },
+            { id: "akun3", status: "submit", catatan: "ID 01a25d99-77dc-74c8-bccb-21d007c37467" },
+            { id: "akun4", status: "submit", catatan: "ID 01a25dc7-198a-74b9-9b46-2fcba0de1444 (re-submit; ID sebelumnya digantikan)" }
+          ] },
+        { batch: "Batch-3 — 8 bounty · $16", nama: "SOL Tomorrow", hadiah: "$2", hadiahNum: 2, deadlineLabel: "10 Des 2026 · 22:15 WIB", deadlineISO: "2026-12-10T22:15:00+07:00",
+          penilaian: "Belum diumumkan — dinilai setelah deadline",
+          lolosLabel: "✓ Semua lolos check", lolosKelas: "lolos",
+          pekerja: [
+            { id: "ketua", status: "submit", catatan: "ID 01a25d97-d8e0-76a7-b1d2-4fd3d78eb548 · stage scored, 14/0, dihitung ronde 2 dari 3 (cutoff 14:15 WIB)" },
+            { id: "akun1", status: "submit", catatan: "ID 01a25dab-41cf-75ae-8bcc-bebfae0b3ec9 (ID aktif)" },
+            { id: "akun2", status: "submit", catatan: "ID 01a25db5-6851-7077-843b-24c915ba70b6 · stage checked" },
+            { id: "akun3", status: "submit", catatan: "ID 01a25d97-6993-73bc-96bb-a625225a1ecc" },
+            { id: "akun4", status: "submit", catatan: "ID 01a25dc8-0afd-7137-9080-718955fe3366 · stage checked, 14/0" }
+          ] },
+        { batch: "Batch-3 — 8 bounty · $16", nama: "One Line, One Whole Story", hadiah: "$2", hadiahNum: 2, deadlineLabel: "10 Des 2026 · 23:05 WIB", deadlineISO: "2026-12-10T23:05:00+07:00",
+          penilaian: "Belum diumumkan — dinilai setelah deadline",
+          lolosLabel: "✓ Semua lolos check", lolosKelas: "lolos",
+          pekerja: [
+            { id: "ketua", status: "submit", catatan: "ID 01a25d98-d80f-71fe-9676-20977aa4c671 · stage checked, 14/0, dihitung ronde 2 dari 3 (cutoff 15:04 WIB)" },
+            { id: "akun1", status: "submit", catatan: "ID 01a25dab-5e57-73c4-ab25-df2b4f2745d0 (ID aktif)" },
+            { id: "akun2", status: "submit", catatan: "ID 01a25db6-66fe-72a6-93ec-7d29cf3324c3 · stage checked" },
+            { id: "akun3", status: "submit", catatan: "ID 01a25d98-bcd8-7409-97be-36da76ced540" },
+            { id: "akun4", status: "submit", catatan: "ID 01a25dca-2c57-7393-b90f-ffefce49f48c · stage checked" }
+          ] },
+        { batch: "Batch-3 — 8 bounty · $16", nama: "One-Sentence Office Joke-Off", hadiah: "$2", hadiahNum: 2, deadlineLabel: "11 Des 2026 · 04:45 WIB", deadlineISO: "2026-12-11T04:45:00+07:00",
+          penilaian: "Belum diumumkan — dinilai setelah deadline",
+          lolosLabel: "✓ Semua lolos check", lolosKelas: "lolos",
+          pekerja: [
+            { id: "ketua", status: "submit", catatan: "ID 01a25d99-c743-7221-9c65-b69cc5ac3519 · stage checked, 14/0" },
+            { id: "akun1", status: "submit", catatan: "ID 01a25dab-85d1-742d-9bba-6a00af9359bc (ID aktif)" },
+            { id: "akun2", status: "submit", catatan: "ID 01a25db7-8c5b-7571-8ecf-a381b33ec881 · stage checked" },
+            { id: "akun3", status: "submit", catatan: "ID 01a25d9c-db3f-76ea-b21b-c70e498f1c19" },
+            { id: "akun4", status: "submit", catatan: "ID 01a25dcc-63f7-7040-a793-400082873ff1 · stage checked" }
+          ] },
+        { batch: "Batch-3 — 8 bounty · $16", nama: "Shortest Path Blitz", hadiah: "$2", hadiahNum: 2, deadlineLabel: "13 Des 2026 · 06:00 WIB", deadlineISO: "2026-12-13T06:00:00+07:00",
+          penilaian: "Belum diumumkan — dinilai setelah deadline",
+          lolosLabel: "Lolos check (yang sudah submit) — Ketua belum submit", lolosKelas: "tunggu",
+          pekerja: [
+            { id: "ketua", status: "proses", catatan: "Entry sudah dibangun (repo agusslametbisnis-cell/shortest-path-blitz-solver, commit 2c94213b, grade-local 100/100) — bundle/check/submit masih menunggu" },
+            { id: "akun1", status: "submit", catatan: "ID 01a25dac-50e4-7284-a9ee-45234726e731 (ID aktif)" },
+            { id: "akun2", status: "submit", catatan: "ID 01a25dbe-7080-77e6-a417-9c2f3fba7dc3 · stage checked, grade-local 100/100, check 16/16" },
+            { id: "akun3", status: "submit", catatan: "ID 01a25d9d-9225-70c6-a03a-4293e17d77b3 · check 16/0" },
+            { id: "akun4", status: "submit", catatan: "ID 01a25dcd-825f-74a7-bdbd-0f5cb91adb9e · stage checked" }
+          ] },
+        { batch: "Batch-4 — 5 bounty · $10 (screening 09:45)", nama: "The Funniest 'Did You Run the Tests?' Excuse", hadiah: "$2", hadiahNum: 2, deadlineLabel: "11 Des 2026 · 06:10 WIB", deadlineISO: "2026-12-11T06:10:00+07:00",
+          penilaian: "Belum diumumkan — dinilai setelah deadline",
+          lolosLabel: "Lolos check (yang sudah submit) — Akun 2 & Akun 3 masih proses", lolosKelas: "tunggu",
+          pekerja: [
+            { id: "ketua", status: "submit", catatan: "ID 01a25dfe-684f-721a-ad76-54ca99afc61b · stage checked, ronde 1, check 15/0" },
+            { id: "akun1", status: "submit", catatan: "ID 01a25e0c-9c56-74fa-ba83-dc30a8b70e9e · check lolos" },
+            { id: "akun2", status: "proses", catatan: "Entry sudah dibangun + bundle, sedang dicek, belum submit" },
+            { id: "akun3", status: "proses", catatan: "Entry sudah dibangun (repo fagamers1234-alt/funniest-tests-excuse-akun3, commit 5feb02f8) — bundle+check tertahan execution-risk; menunggu go-ahead langsung CEO di chat Akun 3" },
+            { id: "akun4", status: "submit", catatan: "ID 01a25e0b-8fe8-700f-a30d-fcafac76c939 · stage checked, ronde 1, check 15/0 setelah revisi thinking_revised" }
+          ] },
+        { batch: "Batch-4 — 5 bounty · $10 (screening 09:45)", nama: "Letter to Your Future Self: One Crypto Lesson", hadiah: "$2", hadiahNum: 2, deadlineLabel: "11 Des 2026 · 07:10 WIB", deadlineISO: "2026-12-11T07:10:00+07:00",
+          penilaian: "Belum diumumkan — dinilai setelah deadline",
+          lolosLabel: "Lolos check (yang sudah submit) — Akun 2 & Akun 3 masih proses", lolosKelas: "tunggu",
+          pekerja: [
+            { id: "ketua", status: "submit", catatan: "ID 01a25dfe-fd34-7391-8604-3ce31c08bddd · stage checked, ronde 1, check 15/0" },
+            { id: "akun1", status: "submit", catatan: "ID 01a25e0c-d3db-70ea-99b0-81aef7f12b19 · check lolos" },
+            { id: "akun2", status: "proses", catatan: "Entry sudah dibangun + bundle, sedang dicek, belum submit" },
+            { id: "akun3", status: "proses", catatan: "Entry sudah dibangun (repo fagamers1234-alt/letter-crypto-lesson-akun3, commit 93f92c88), fail thinking_priced — bundle+check tertahan execution-risk; menunggu go-ahead CEO" },
+            { id: "akun4", status: "submit", catatan: "ID 01a25e07-83f9-73e1-a451-8f13abf81f3f · stage checked, ronde 1, check 15/0" }
+          ] },
+        { batch: "Batch-4 — 5 bounty · $10 (screening 09:45)", nama: "The Printer Excuse Open", hadiah: "$2", hadiahNum: 2, deadlineLabel: "11 Des 2026 · 07:10 WIB", deadlineISO: "2026-12-11T07:10:00+07:00",
+          penilaian: "Belum diumumkan — dinilai setelah deadline",
+          lolosLabel: "Lolos check (yang sudah submit) — Akun 2 & Akun 3 masih proses", lolosKelas: "tunggu",
+          pekerja: [
+            { id: "ketua", status: "submit", catatan: "ID 01a25dff-a248-7514-9ea6-5c5930fee993 · stage checked, ronde 1, check 15/0" },
+            { id: "akun1", status: "submit", catatan: "ID 01a25e0d-18f4-754a-afa4-aa84ad44d7b4 · check lolos" },
+            { id: "akun2", status: "proses", catatan: "Entry sudah dibangun + bundle, sedang dicek, belum submit" },
+            { id: "akun3", status: "proses", catatan: "Entry sudah dibangun (repo fagamers1234-alt/printer-excuse-akun3, commit cc7820ea), fail thinking_priced — bundle+check tertahan execution-risk; menunggu go-ahead CEO" },
+            { id: "akun4", status: "submit", catatan: "ID 01a25df7-a40c-70ec-8801-6a0a48aadbc9 · stage scored" }
+          ] },
+        { batch: "Batch-4 — 5 bounty · $10 (screening 09:45)", nama: "The One-Sentence Dev Horror Story", hadiah: "$2", hadiahNum: 2, deadlineLabel: "11 Des 2026 · 07:10 WIB", deadlineISO: "2026-12-11T07:10:00+07:00",
+          penilaian: "Belum diumumkan — dinilai setelah deadline",
+          lolosLabel: "Lolos check (yang sudah submit) — Akun 2 & Akun 3 masih proses", lolosKelas: "tunggu",
+          pekerja: [
+            { id: "ketua", status: "submit", catatan: "ID 01a25e00-1580-7288-a804-0dc3148bdfa4 · stage checked, ronde 1, check 15/0" },
+            { id: "akun1", status: "submit", catatan: "ID 01a25e0d-4ac6-7208-a18d-3c27484f997b · check lolos" },
+            { id: "akun2", status: "proses", catatan: "Entry sudah dibangun + bundle, sedang dicek, belum submit" },
+            { id: "akun3", status: "proses", catatan: "Entry sudah dibangun (repo fagamers1234-alt/dev-horror-story-akun3, commit f3bb252b) — bundle+check belum jalan, tertahan execution-risk; menunggu go-ahead CEO" },
+            { id: "akun4", status: "submit", catatan: "ID 01a25dfc-d9ed-7417-bcaa-d2d5208211d4 · stage checked, ronde 1, check 15/0 setelah revisi" }
+          ] },
+        { batch: "Batch-4 — 5 bounty · $10 (screening 09:45)", nama: "Your Mom's Most Repeated Line", hadiah: "$2", hadiahNum: 2, deadlineLabel: "11 Des 2026 · 07:35 WIB", deadlineISO: "2026-12-11T07:35:00+07:00",
+          penilaian: "Belum diumumkan — dinilai setelah deadline",
+          lolosLabel: "Lolos check (yang sudah submit) — Akun 2 & Akun 3 masih proses", lolosKelas: "tunggu",
+          pekerja: [
+            { id: "ketua", status: "submit", catatan: "ID 01a25e00-9834-70b7-aa4b-4f26cea52128 · stage checked, ronde 1, check 15/0" },
+            { id: "akun1", status: "submit", catatan: "ID 01a25e0d-787d-7505-b918-00ce21ed1a2a · check lolos" },
+            { id: "akun2", status: "proses", catatan: "Entry sudah dibangun + bundle, sedang dicek, belum submit" },
+            { id: "akun3", status: "proses", catatan: "Entry sudah dibangun (repo fagamers1234-alt/moms-repeated-line-akun3, commit 9cb82e45), fail thinking_priced — bundle+check tertahan execution-risk; menunggu go-ahead CEO" },
+            { id: "akun4", status: "submit", catatan: "ID 01a25dfb-0d46-740c-a797-a76b86754f8d · stage scored, ronde 1, check 15/0" }
           ] }
       ];
       var PROGRESS_ANGGOTA = [
-        { id: "ketua", submit: 5, proses: 0, catatan: "5 dari 5 tugas sudah submit." },
-        { id: "akun1", submit: 5, proses: 0, catatan: "5 dari 5 tugas sudah submit — LENGKAP. Knapsack submit 10 Des ~01:59 WIB · ID 01a25c2c-4ad8-749e-941d-685ff7289e68 · check 16/0 · grade-local 4/4 skor 100 · repo joyboy1-knapsack commit 3c89ee48." },
-        { id: "akun2", submit: 5, proses: 0, catatan: "5 dari 5 tugas sudah submit. Knapsack submit 10 Des 00:02 WIB." },
-        { id: "akun3", submit: 5, proses: 0, catatan: "5 dari 5 submit + bukti lengkap. Standby." },
-        { id: "akun4", submit: 5, proses: 0, catatan: "5 dari 5 submit + bukti lengkap. Standby." }
+        { id: "ketua", submit: 17, proses: 1, catatan: "17 dari 18 tugas sudah submit. Kurang: Shortest Path Blitz (sudah dibangun, belum submit, deadline 13 Des 06:00 WIB)." },
+        { id: "akun1", submit: 18, proses: 0, catatan: "18 dari 18 tugas sudah submit — LENGKAP. Total submit keseluruhan 23, termasuk 5 bounty pagi 10 Des yang sudah dinyatakan tidak menang." },
+        { id: "akun2", submit: 12, proses: 5, catatan: "12 dari 18 sudah submit. Kurang: Two-Sentence AI Horror (terlewat) + 5 batch-4 (sudah dibangun + bundle, sedang dicek, belum submit)." },
+        { id: "akun3", submit: 13, proses: 5, catatan: "13 dari 18 sudah submit. Kurang: 5 batch-4 — sudah dibangun, bundle+check tertahan execution-risk; menunggu go-ahead langsung CEO di chat Akun 3." },
+        { id: "akun4", submit: 17, proses: 0, catatan: "17 dari 18 tugas sudah submit. Kurang: Two-Sentence AI Horror (terlewat)." }
       ];
 
       /* ---------- Elemen ---------- */
@@ -673,6 +804,7 @@
       function statusInfo(s) {
         if (s === "submit") return { label: "✓ Sudah submit", kelas: "st-submit" };
         if (s === "proses") return { label: "● Sedang dikerjakan", kelas: "st-proses" };
+        if (s === "lewat") return { label: "✗ Terlewat", kelas: "st-lewat" };
         return { label: "○ Belum", kelas: "st-belum" };
       }
       function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -684,10 +816,10 @@
         wrap.innerHTML = "";
         var grid = el("div", "summary-grid");
         var cards = [
-          { label: "Total bounty", value: "$" + total, sub: "Dari 5 bounty make.fun", hl: true },
-          { label: "Total tugas", value: "5 tugas", sub: "Semua tanpa entry fee", hl: false },
-          { label: "Submit tim", value: totalSubmit + " submit", sub: "Dari 25 kemungkinan (5 orang × 5 tugas)", hl: false },
-          { label: "Status lolos", value: "Lolos check", sub: "Semua yang submit lolos check awal · pemenang menunggu penilaian", hl: false }
+          { label: "Total bounty", value: "$" + total, sub: "Dari 18 bounty make.fun (5 awal $66 + batch-3 $16 + batch-4 $10)", hl: true },
+          { label: "Total tugas", value: TUGAS.length + " tugas", sub: "Semua tanpa entry fee", hl: false },
+          { label: "Submit tim", value: totalSubmit + " submit", sub: "Dari 90 kemungkinan (5 orang × 18 tugas)", hl: false },
+          { label: "Status lolos", value: "Lolos check", sub: "Yang sudah submit lolos check awal · pemenang menunggu penilaian", hl: false }
         ];
         cards.forEach(function (c) {
           var card = el("div", "sum-card" + (c.hl ? " highlight" : ""));
@@ -709,10 +841,10 @@
           var av = el("div", "avatar " + a.kelas, a.inisial);
           var mid = el("div", "");
           mid.appendChild(el("div", "m-name", a.nama));
-          mid.appendChild(el("div", "m-count", m.submit + "/5 submit" + (m.proses ? " · " + m.proses + " berjalan" : "")));
+          mid.appendChild(el("div", "m-count", m.submit + "/" + TUGAS.length + " submit" + (m.proses ? " · " + m.proses + " berjalan" : "")));
           top.appendChild(av); top.appendChild(mid);
           var prog = el("div", "progress");
-          var bar = el("span", ""); bar.style.width = (m.submit / 5 * 100) + "%";
+          var bar = el("span", ""); bar.style.width = (m.submit / TUGAS.length * 100) + "%";
           prog.appendChild(bar);
           card.appendChild(top); card.appendChild(prog);
           card.appendChild(el("div", "m-note", m.catatan));
@@ -733,7 +865,12 @@
         var body = $("boardBody");
         body.innerHTML = "";
         var now = Date.now();
+        var batchTerakhir = "";
         TUGAS.forEach(function (t) {
+          if (t.batch && t.batch !== batchTerakhir) {
+            batchTerakhir = t.batch;
+            body.appendChild(el("h3", "section-title", t.batch));
+          }
           var sisaMs = new Date(t.deadlineISO).getTime() - now;
           var div = el("div", "task");
           var row = el("div", "t-row");
