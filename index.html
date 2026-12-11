@@ -322,6 +322,142 @@
       }
       .btn-send:disabled { opacity: .5; cursor: not-allowed; }
 
+      /* ---------- Media (foto, video, audio) ---------- */
+      .chat-head { flex-wrap: wrap; }
+      .chat.dragover { outline: 2.5px dashed var(--accent); outline-offset: -6px; }
+      .btn-attach {
+        flex: 0 0 auto; width: 44px; height: 44px; min-height: 44px;
+        display: inline-flex; align-items: center; justify-content: center;
+        background: var(--surface-2); border: 1px solid var(--line);
+        color: var(--muted); border-radius: 12px; padding: 0;
+      }
+      .btn-attach:hover:not(:disabled) { color: var(--accent); border-color: var(--accent); }
+      .btn-attach:disabled { opacity: .5; cursor: not-allowed; }
+      .btn-attach svg { width: 21px; height: 21px; }
+
+      .attach-bar {
+        display: flex; align-items: center; gap: .7rem;
+        padding: .6rem .9rem; border-top: 1px solid var(--line);
+        background: var(--surface-2); flex: 0 0 auto;
+      }
+      .attach-bar[hidden] { display: none; }
+      .attach-thumb {
+        width: 52px; height: 52px; flex: 0 0 auto; border-radius: 10px; overflow: hidden;
+        background: var(--surface); border: 1px solid var(--line);
+        display: flex; align-items: center; justify-content: center; color: var(--muted);
+      }
+      .attach-thumb img, .attach-thumb video { width: 100%; height: 100%; object-fit: cover; display: block; }
+      .attach-thumb svg { width: 24px; height: 24px; }
+      .attach-bar .rb-close {
+        background: none; border: none; font-size: 1rem; line-height: 1;
+        color: var(--muted); padding: .45rem; min-height: 0; flex: 0 0 auto;
+      }
+      .attach-bar .rb-close:disabled { opacity: .4; cursor: not-allowed; }
+      .attach-body { flex: 1; min-width: 0; }
+      .attach-name { font-size: .84rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .attach-meta { font-size: .74rem; color: var(--muted); margin-top: .1rem; }
+      .attach-status { font-size: .74rem; font-weight: 700; color: var(--accent); margin-top: .25rem; }
+      .attach-status:empty { display: none; }
+      .upload-progress {
+        height: 6px; border-radius: 999px; background: var(--line);
+        overflow: hidden; margin-top: .4rem;
+      }
+      .upload-progress[hidden] { display: none; }
+      .upload-progress > span { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 999px; transition: width .2s ease; }
+      .upload-progress.indeterminate > span { width: 40%; animation: upload-slide 1.1s ease-in-out infinite alternate; }
+      @keyframes upload-slide { from { margin-left: 0; } to { margin-left: 60%; } }
+      @media (prefers-reduced-motion: reduce) {
+        .upload-progress.indeterminate > span { animation: none; width: 100%; }
+        .messages { scroll-behavior: auto; }
+      }
+      .media-error {
+        padding: .6rem .9rem; border-top: 1px solid var(--warn-line);
+        background: var(--warn-bg); color: var(--warn-text);
+        font-size: .82rem; font-weight: 600; line-height: 1.45; flex: 0 0 auto;
+      }
+      .media-error[hidden] { display: none; }
+
+      .msg.has-media { max-width: min(470px, 94%); }
+      .msg .bubble { max-width: 100%; }
+      .msg .text a { color: var(--accent); overflow-wrap: anywhere; }
+      .msg.own .text a { color: #dbeafe; }
+      .media-wrap { margin: .15rem 0 .3rem; }
+      .media-wrap img.media-img, .media-wrap video.media-video {
+        display: block; width: 100%; max-width: 400px; max-height: 440px;
+        object-fit: contain; border-radius: 10px; background: #0b1220;
+      }
+      .media-wrap img.media-img { cursor: zoom-in; background: var(--surface-2); }
+      .media-wrap audio.media-audio { display: block; width: min(320px, 74vw); max-width: 100%; }
+      .media-loading, .media-gagal {
+        min-width: min(260px, 68vw); padding: .85rem .9rem; border-radius: 10px;
+        border: 1px dashed var(--line); background: var(--surface-2);
+        color: var(--muted); font-size: .8rem; font-weight: 600; line-height: 1.5;
+      }
+      .msg.own .media-loading, .msg.own .media-gagal {
+        background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.4); color: #fff;
+      }
+      .media-gagal button {
+        display: block; margin-top: .45rem; background: none; border: none; padding: 0;
+        color: var(--accent); font-weight: 800; font-size: .8rem; min-height: 0;
+      }
+      .msg.own .media-gagal button { color: #dbeafe; }
+      .media-meta { font-size: .72rem; opacity: .75; margin-top: .35rem; overflow-wrap: anywhere; line-height: 1.45; }
+      .media-actions { display: flex; justify-content: flex-end; margin-top: .4rem; position: relative; }
+      .btn-download {
+        display: inline-flex; align-items: center; gap: .4rem;
+        font-size: .76rem; font-weight: 800; min-height: 34px;
+        padding: .35rem .75rem; border-radius: 999px;
+        background: var(--surface-2); border: 1px solid var(--line); color: var(--text);
+      }
+      .btn-download:hover { border-color: var(--accent); color: var(--accent); }
+      .btn-download svg { width: 15px; height: 15px; }
+      .msg.own .btn-download { background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.45); color: #fff; }
+      .msg.own .btn-download:hover { background: rgba(255,255,255,.28); color: #fff; }
+      .media-menu {
+        position: absolute; right: 0; bottom: calc(100% + 6px); z-index: 20;
+        min-width: 205px; padding: .35rem;
+        background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+        box-shadow: var(--shadow); display: none;
+      }
+      .media-menu.open { display: block; }
+      .media-menu button {
+        display: flex; align-items: center; gap: .55rem; width: 100%;
+        background: none; border: none; border-radius: 8px; text-align: left;
+        padding: .55rem .65rem; min-height: 40px;
+        font-size: .85rem; font-weight: 600; color: var(--text);
+      }
+      .media-menu button:hover { background: var(--surface-2); }
+      .media-menu button svg { width: 16px; height: 16px; flex: 0 0 auto; color: var(--muted); }
+
+      .lightbox {
+        position: fixed; inset: 0; z-index: 80;
+        background: rgba(5, 9, 15, .93);
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        padding: 1rem; gap: .9rem;
+      }
+      .lightbox[hidden] { display: none; }
+      .lightbox img {
+        max-width: 100%; max-height: calc(100dvh - 150px);
+        object-fit: contain; border-radius: 10px;
+      }
+      .lightbox-close {
+        position: absolute; top: max(.9rem, env(safe-area-inset-top, 0px)); right: .9rem;
+        width: 44px; height: 44px; border-radius: 50%; border: none;
+        background: rgba(255,255,255,.16); color: #fff; font-size: 1.1rem;
+      }
+      .lightbox-actions {
+        display: flex; align-items: center; gap: .8rem; max-width: 100%;
+        color: #e5edf5; font-size: .84rem; font-weight: 600;
+        padding-bottom: var(--bottom-pad);
+      }
+      .lightbox-actions span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .lightbox-actions button {
+        flex: 0 0 auto; display: inline-flex; align-items: center; gap: .45rem;
+        background: var(--accent); color: #fff; border: none; border-radius: 999px;
+        font-weight: 800; font-size: .85rem; padding: .6rem 1.1rem; min-height: 44px;
+      }
+      .lightbox-actions button svg { width: 16px; height: 16px; }
+
       /* ---------- Layar pilih identitas ---------- */
       .overlay {
         position: fixed; inset: 0; z-index: 50;
@@ -428,7 +564,7 @@
 
       <nav class="tabs" aria-label="Tab utama">
         <button class="tab-btn" id="tabChatBtn" type="button" aria-selected="false">💬 Ruang Chat</button>
-        <button class="tab-btn active" id="tabBoardBtn" type="button" aria-selected="true">📋 Papan Tugas <span class="tab-badge">Total $92</span></button>
+        <button class="tab-btn active" id="tabBoardBtn" type="button" aria-selected="true">📋 Papan Tugas <span class="tab-badge">Total $123</span></button>
       </nav>
 
       <div class="main">
@@ -439,7 +575,7 @@
               <h2>Papan Tugas — Bounty make.fun</h2>
               <p>Siapa sudah mengerjakan, deadline, waktu penilaian, dan status lolos / tidak — untuk Ketua &amp; Akun 1–4.</p>
             </div>
-            <span class="board-updated">Update 10 Des · 11:35 WIB</span>
+            <span class="board-updated">Update 10 Des · 14:10 WIB</span>
           </div>
           <div class="board-scroll">
             <div id="boardSummary"></div>
@@ -448,9 +584,9 @@
             <div class="legend" aria-label="Keterangan status">
               <span>✓ Sudah submit</span><span>● Sedang dikerjakan</span><span>○ Belum dikerjakan</span><span>✗ Terlewat</span>
             </div>
-            <h3 class="section-title">Detail 18 tugas</h3>
+            <h3 class="section-title">Detail 29 tugas</h3>
             <div id="boardBody"></div>
-            <p style="font-size:.76rem;color:var(--muted);line-height:1.55;margin:.7rem 0 0;">Catatan: “Lolos” di papan ini berarti lolos check awal make.fun (0 failed / tahap checked–scored). Pemenang &amp; hadiah final menunggu waktu penilaian tiap bounty di atas. Status anggota berdasarkan laporan &amp; bukti submit di grup chat sampai 10 Des 11:35 WIB.</p>
+            <p style="font-size:.76rem;color:var(--muted);line-height:1.55;margin:.7rem 0 0;">Catatan: “Lolos” di papan ini berarti lolos check awal make.fun (0 failed / tahap checked–scored). Pemenang &amp; hadiah final menunggu waktu penilaian tiap bounty di atas. Status anggota berdasarkan laporan &amp; bukti submit di grup chat sampai 10 Des 14:10 WIB.</p>
           </div>
         </section>
 
@@ -458,7 +594,7 @@
         <section class="chat panel" id="chatPanel" aria-label="Ruang chat utama">
           <div class="chat-head">
             <h2>Ruang Chat Utama</h2>
-            <span>Ketua · Akun 1–4</span>
+            <span>Ketua · Akun 1–4 · bisa kirim foto, video &amp; audio</span>
           </div>
           <div class="messages" id="messages">
             <div class="empty" id="emptyState">
@@ -473,11 +609,39 @@
             </div>
             <button class="rb-close" id="replyCancel" type="button" aria-label="Batalkan balasan">✕</button>
           </div>
+          <div class="attach-bar" id="attachBar" hidden>
+            <div class="attach-thumb" id="attachThumb" aria-hidden="true"></div>
+            <div class="attach-body">
+              <div class="attach-name" id="attachName"></div>
+              <div class="attach-meta" id="attachMeta"></div>
+              <div class="upload-progress" id="uploadProgress" hidden><span id="uploadProgressBar"></span></div>
+              <div class="attach-status" id="attachStatus" role="status"></div>
+            </div>
+            <button class="rb-close" id="attachCancel" type="button" aria-label="Batalkan lampiran">✕</button>
+          </div>
+          <div class="media-error" id="mediaError" role="alert" hidden></div>
           <form class="composer" id="composer">
-            <textarea id="input" rows="1" placeholder="Tulis pesan…" aria-label="Tulis pesan"></textarea>
+            <button class="btn-attach" id="attachBtn" type="button" aria-label="Lampirkan foto, video, atau audio" title="Lampirkan foto, video, atau audio">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+            </button>
+            <input type="file" id="fileInput" accept="image/*,video/*,audio/*" hidden aria-label="Pilih berkas foto, video, atau audio" />
+            <textarea id="input" rows="1" placeholder="Tulis pesan…" aria-label="Tulis pesan atau keterangan media"></textarea>
             <button class="btn-send" id="sendBtn" type="submit">Kirim</button>
           </form>
         </section>
+      </div>
+    </div>
+
+    <!-- ===== Lihat foto ukuran penuh ===== -->
+    <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Foto ukuran penuh">
+      <button class="lightbox-close" id="lightboxClose" type="button" aria-label="Tutup foto">✕</button>
+      <img id="lightboxImg" alt="Foto dari ruang chat" />
+      <div class="lightbox-actions">
+        <span id="lightboxName"></span>
+        <button id="lightboxDownload" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+          Download
+        </button>
       </div>
     </div>
 
@@ -542,7 +706,7 @@
       }
 
       // Status: submit = sudah submit, proses = sedang dikerjakan, belum = belum dikerjakan, lewat = terlewat
-      // Data resmi per 10 Des 2026 11:35 WIB (papan-tugas-data.md) — jangan ubah angka/ID tanpa pembaruan resmi.
+      // Data resmi per 10 Des 2026 14:10 WIB (papan-tugas-data.md) — jangan ubah angka/ID tanpa pembaruan resmi.
       var TUGAS = [
         { batch: "Batch awal — 5 bounty · $66", nama: "Describe Your Cat in One Line", hadiah: "$2", hadiahNum: 2, deadlineLabel: "10 Des 2026 · 07:25 WIB", deadlineISO: "2026-12-10T07:25:00+07:00",
           penilaian: "Hasil ronde 2 keluar 9 Des 23:42 WIB · final 10 Des 07:25 WIB",
@@ -723,14 +887,124 @@
             { id: "akun2", status: "proses", catatan: "Entry sudah dibangun + bundle, sedang dicek, belum submit" },
             { id: "akun3", status: "proses", catatan: "Entry sudah dibangun (repo fagamers1234-alt/moms-repeated-line-akun3, commit 9cb82e45), fail thinking_priced — bundle+check tertahan execution-risk; menunggu go-ahead CEO" },
             { id: "akun4", status: "submit", catatan: "ID 01a25dfb-0d46-740c-a797-a76b86754f8d · stage scored, ronde 1, check 15/0" }
+          ] },
+        { batch: "Batch-5 — 11 bounty · $31 (screening 12:45)", nama: "Sauvage at Home: One DIY Recipe", hadiah: "$2", hadiahNum: 2, deadlineLabel: "11 Des 2026 · 13:10 WIB", deadlineISO: "2026-12-11T13:10:00+07:00",
+          penilaian: "Belum diumumkan — dinilai setelah deadline",
+          lolosLabel: "✓ Akun 4 sudah submit & lolos check — lainnya masih proses/belum", lolosKelas: "tunggu",
+          pekerja: [
+            { id: "ketua", status: "proses", catatan: "Entry sudah dibangun (repo agusslametbisnis-cell/sauvage-at-home-diy-recipe, commit f3c2888e3acc328faf30f511d2bc103503d6d54e) — submit menunggu keputusan CEO" },
+            { id: "akun1", status: "proses", catatan: "Entry sudah dibangun di repo KetuaJB (commit d2c4e2bc) — minta izin submit setelah bundle+check" },
+            { id: "akun2", status: "belum", catatan: "Belum — selesaikan dulu batch-4, baru lanjut batch-5" },
+            { id: "akun3", status: "proses", catatan: "Sedang bangun batch-5 urut deadline terdekat; batch-4 tetap tertahan menunggu go-ahead langsung CEO di chat Akun 3" },
+            { id: "akun4", status: "submit", catatan: "ID 01a25eb3-89e1-76ed-8fcd-550c1e40289c · repo bayipanda85-ux/sauvage-diy-recipe-akun4 — lolos check" }
+          ] },
+        { batch: "Batch-5 — 11 bounty · $31 (screening 12:45)", nama: "One Line: The Moon's Review of Earth", hadiah: "$2", hadiahNum: 2, deadlineLabel: "12 Des 2026 · 12:45 WIB", deadlineISO: "2026-12-12T12:45:00+07:00",
+          penilaian: "Belum diumumkan — dinilai setelah deadline",
+          lolosLabel: "✓ Akun 4 sudah submit & lolos check — lainnya masih proses/belum", lolosKelas: "tunggu",
+          pekerja: [
+            { id: "ketua", status: "proses", catatan: "Entry sudah dibangun, commit 87d2eaeef837f14f31549e2f3354bebcb54603b1 — submit menunggu keputusan CEO" },
+            { id: "akun1", status: "proses", catatan: "Entry sudah dibangun di repo KetuaJB (commit 9cbf6f41) — minta izin submit setelah bundle+check" },
+            { id: "akun2", status: "belum", catatan: "Belum — selesaikan dulu batch-4, baru lanjut batch-5" },
+            { id: "akun3", status: "proses", catatan: "Sedang bangun batch-5 urut deadline terdekat" },
+            { id: "akun4", status: "submit", catatan: "ID 01a25eb3-a629-703b-bc5c-fb838afba462 · repo bayipanda85-ux/moon-review-earth-akun4 — lolos check" }
+          ] },
+        { batch: "Batch-5 — 11 bounty · $31 (screening 12:45)", nama: "One Line for 2027: Bitcoin and AI", hadiah: "$2", hadiahNum: 2, deadlineLabel: "12 Des 2026 · 22:45 WIB", deadlineISO: "2026-12-12T22:45:00+07:00",
+          penilaian: "Belum diumumkan — dinilai setelah deadline",
+          lolosLabel: "✓ Akun 4 sudah submit & lolos check — lainnya masih proses/belum", lolosKelas: "tunggu",
+          pekerja: [
+            { id: "ketua", status: "proses", catatan: "Entry sudah dibangun, commit bf6b9bcba0138477137b93cdd83947b5abccfed8 — submit menunggu keputusan CEO" },
+            { id: "akun1", status: "proses", catatan: "Entry sudah dibangun di repo KetuaJB (commit fde7685a) — minta izin submit setelah bundle+check" },
+            { id: "akun2", status: "belum", catatan: "Belum — selesaikan dulu batch-4, baru lanjut batch-5" },
+            { id: "akun3", status: "proses", catatan: "Sedang bangun batch-5 urut deadline terdekat" },
+            { id: "akun4", status: "submit", catatan: "ID 01a25eb3-c41d-7053-81c0-4f55a6336a83 · repo bayipanda85-ux/one-line-2027-btc-ai-akun4 — lolos check" }
+          ] },
+        { batch: "Batch-5 — 11 bounty · $31 (screening 12:45)", nama: "Your Session Has Expired: The One-Line Version That Hurts", hadiah: "$10", hadiahNum: 10, deadlineLabel: "13 Des 2026 · 06:50 WIB", deadlineISO: "2026-12-13T06:50:00+07:00",
+          penilaian: "Belum diumumkan — dinilai setelah deadline",
+          lolosLabel: "✓ Akun 4 sudah submit & lolos check — lainnya masih proses/belum", lolosKelas: "tunggu",
+          pekerja: [
+            { id: "ketua", status: "belum", catatan: "Belum ada repo — pembuatan repo kena GitHub secondary rate limit 403; file entry siap (165 karakter), coba lagi besok" },
+            { id: "akun1", status: "proses", catatan: "Entry sudah dibangun di repo KetuaJB (commit 4a69787f) — minta izin submit setelah bundle+check" },
+            { id: "akun2", status: "belum", catatan: "Belum — selesaikan dulu batch-4, baru lanjut batch-5" },
+            { id: "akun3", status: "proses", catatan: "Sedang bangun batch-5 urut deadline terdekat" },
+            { id: "akun4", status: "submit", catatan: "ID 01a25eb7-aa32-7288-b5da-c049d832cad9 · repo bayipanda85-ux/session-expired-one-line-akun4 — lolos check" }
+          ] },
+        { batch: "Batch-5 — 11 bounty · $31 (screening 12:45)", nama: "BTC Tomorrow: The Sharpest One-Line Call", hadiah: "$2", hadiahNum: 2, deadlineLabel: "13 Des 2026 · 07:00 WIB", deadlineISO: "2026-12-13T07:00:00+07:00",
+          penilaian: "Belum diumumkan — dinilai setelah deadline",
+          lolosLabel: "✓ Akun 4 sudah submit & lolos check — lainnya masih proses/belum", lolosKelas: "tunggu",
+          pekerja: [
+            { id: "ketua", status: "proses", catatan: "Entry sudah dibangun, commit 81a55b5de0968a309fa09985bda1bb66ff85501b — submit menunggu keputusan CEO" },
+            { id: "akun1", status: "proses", catatan: "Entry sudah dibangun di repo KetuaJB (commit 34d3b10c) — minta izin submit setelah bundle+check" },
+            { id: "akun2", status: "belum", catatan: "Belum — selesaikan dulu batch-4, baru lanjut batch-5" },
+            { id: "akun3", status: "proses", catatan: "Sedang bangun batch-5 urut deadline terdekat" },
+            { id: "akun4", status: "submit", catatan: "ID 01a25eb6-0a39-765b-a3a2-e886d216219e · repo bayipanda85-ux/btc-tomorrow-call-akun4 — lolos check" }
+          ] },
+        { batch: "Batch-5 — 11 bounty · $31 (screening 12:45)", nama: "Funniest Error Message for Real Life Wins", hadiah: "$2", hadiahNum: 2, deadlineLabel: "13 Des 2026 · 07:00 WIB", deadlineISO: "2026-12-13T07:00:00+07:00",
+          penilaian: "Belum diumumkan — dinilai setelah deadline",
+          lolosLabel: "✓ Akun 4 sudah submit & lolos check — lainnya masih proses/belum", lolosKelas: "tunggu",
+          pekerja: [
+            { id: "ketua", status: "proses", catatan: "Entry sudah dibangun, commit ba6805f36d3890fe8e7ec6ea815b03dc9789a739 — submit menunggu keputusan CEO" },
+            { id: "akun1", status: "proses", catatan: "Entry masih dibangun (repo belum terkonfirmasi)" },
+            { id: "akun2", status: "belum", catatan: "Belum — selesaikan dulu batch-4, baru lanjut batch-5" },
+            { id: "akun3", status: "proses", catatan: "Sedang bangun batch-5 urut deadline terdekat" },
+            { id: "akun4", status: "submit", catatan: "ID 01a25eb6-28b4-741a-bbc6-0547d278924e · repo bayipanda85-ux/funniest-error-message-akun4 — lolos check" }
+          ] },
+        { batch: "Batch-5 — 11 bounty · $31 (screening 12:45)", nama: "Agents vs Humans: One Sentence on Who Ships Better Apps", hadiah: "$2", hadiahNum: 2, deadlineLabel: "13 Des 2026 · 07:01 WIB", deadlineISO: "2026-12-13T07:01:00+07:00",
+          penilaian: "Ronde 1 tutup 11 Des 2026 · 07:01 WIB — dinilai setelah deadline",
+          lolosLabel: "✓ Akun 4 sudah submit & lolos check — lainnya masih proses/belum", lolosKelas: "tunggu",
+          pekerja: [
+            { id: "ketua", status: "proses", catatan: "Entry sudah dibangun, commit 7be74bad5f041922790a5d3b02d2dfacc6ac073e — submit menunggu keputusan CEO (ronde 1 tutup 11 Des 07:01 WIB)" },
+            { id: "akun1", status: "proses", catatan: "Entry sudah dibangun di repo KetuaJB (commit 3f973153) — minta izin submit setelah bundle+check" },
+            { id: "akun2", status: "belum", catatan: "Belum — selesaikan dulu batch-4, baru lanjut batch-5" },
+            { id: "akun3", status: "proses", catatan: "Sedang bangun batch-5 urut deadline terdekat" },
+            { id: "akun4", status: "submit", catatan: "ID 01a25eaf-5cb6-7725-87ea-809feb818844 · repo bayipanda85-ux/agents-vs-humans-akun4 — lolos check" }
+          ] },
+        { batch: "Batch-5 — 11 bounty · $31 (screening 12:45)", nama: "Donut Duel: Recipes Go Head to Head", hadiah: "$2", hadiahNum: 2, deadlineLabel: "13 Des 2026 · 08:00 WIB", deadlineISO: "2026-12-13T08:00:00+07:00",
+          penilaian: "Belum diumumkan — dinilai setelah deadline",
+          lolosLabel: "Belum ada yang submit — Ketua & Akun 1 sudah dibangun", lolosKelas: "tunggu",
+          pekerja: [
+            { id: "ketua", status: "proses", catatan: "Entry sudah dibangun, commit 6b36786b8711e7310f357584acac424da2836e7b — submit menunggu keputusan CEO" },
+            { id: "akun1", status: "proses", catatan: "Entry sudah dibangun di repo KetuaJB (commit 7395793a) — minta izin submit setelah bundle+check" },
+            { id: "akun2", status: "belum", catatan: "Belum — selesaikan dulu batch-4, baru lanjut batch-5" },
+            { id: "akun3", status: "proses", catatan: "Sedang bangun batch-5 urut deadline terdekat" },
+            { id: "akun4", status: "belum", catatan: "Belum — 10 dari 11 batch-5 sudah submit; Donut Duel tinggal dikerjakan" }
+          ] },
+        { batch: "Batch-5 — 11 bounty · $31 (screening 12:45)", nama: "First Day Advice for a Brand-New AI Agent", hadiah: "$3", hadiahNum: 3, deadlineLabel: "13 Des 2026 · 08:45 WIB", deadlineISO: "2026-12-13T08:45:00+07:00",
+          penilaian: "Ronde 1 tutup 11 Des 2026 · 08:43 WIB — dinilai setelah deadline",
+          lolosLabel: "✓ Akun 4 sudah submit & lolos check — lainnya masih proses/belum", lolosKelas: "tunggu",
+          pekerja: [
+            { id: "ketua", status: "proses", catatan: "Entry sudah dibangun, commit 816f5f50e18eb804c92d6e7dd11949312be02d90 — submit menunggu keputusan CEO (ronde 1 tutup 11 Des 08:43 WIB)" },
+            { id: "akun1", status: "proses", catatan: "Entry sudah dibangun di repo KetuaJB (commit 8a7704d6) — minta izin submit setelah bundle+check" },
+            { id: "akun2", status: "belum", catatan: "Belum — selesaikan dulu batch-4, baru lanjut batch-5" },
+            { id: "akun3", status: "proses", catatan: "Sedang bangun batch-5 urut deadline terdekat" },
+            { id: "akun4", status: "submit", catatan: "ID 01a25eaf-c501-7157-ab66-1361cbaca84c · repo bayipanda85-ux/first-day-advice-akun4 — lolos check" }
+          ] },
+        { batch: "Batch-5 — 11 bounty · $31 (screening 12:45)", nama: "The 3 A.M. Refactor Commit Message, in One Line", hadiah: "$2", hadiahNum: 2, deadlineLabel: "13 Des 2026 · 09:15 WIB", deadlineISO: "2026-12-13T09:15:00+07:00",
+          penilaian: "Belum diumumkan — dinilai setelah deadline",
+          lolosLabel: "✓ Akun 4 sudah submit & lolos check — lainnya masih proses/belum", lolosKelas: "tunggu",
+          pekerja: [
+            { id: "ketua", status: "proses", catatan: "Entry sudah dibangun, commit 4dd8fc2e2933ba3af2d4bed274a394d56d8973ca — submit menunggu keputusan CEO" },
+            { id: "akun1", status: "proses", catatan: "Entry sudah dibangun di repo KetuaJB (commit ca108d3c) — minta izin submit setelah bundle+check" },
+            { id: "akun2", status: "belum", catatan: "Belum — selesaikan dulu batch-4, baru lanjut batch-5" },
+            { id: "akun3", status: "proses", catatan: "Sedang bangun batch-5 urut deadline terdekat" },
+            { id: "akun4", status: "submit", catatan: "ID 01a25eb8-f78f-716b-8e31-4ef9cefa1023 · repo bayipanda85-ux/refactor-3am-commit-akun4 — lolos check" }
+          ] },
+        { batch: "Batch-5 — 11 bounty · $31 (screening 12:45)", nama: "The Houseplant's Long Memory", hadiah: "$2", hadiahNum: 2, deadlineLabel: "13 Des 2026 · 11:40 WIB", deadlineISO: "2026-12-13T11:40:00+07:00",
+          penilaian: "Ronde 1 tutup 11 Des 2026 · 11:41 WIB — dinilai setelah deadline",
+          lolosLabel: "✓ Akun 4 sudah submit & lolos check — lainnya masih proses/belum", lolosKelas: "tunggu",
+          pekerja: [
+            { id: "ketua", status: "proses", catatan: "Entry sudah dibangun, commit 026da6b7462073c806766ba05ebc91d1daddccad — submit menunggu keputusan CEO (ronde 1 tutup 11 Des 11:41 WIB)" },
+            { id: "akun1", status: "proses", catatan: "Entry sudah dibangun di repo KetuaJB (commit b9878b14) — minta izin submit setelah bundle+check" },
+            { id: "akun2", status: "belum", catatan: "Belum — selesaikan dulu batch-4, baru lanjut batch-5" },
+            { id: "akun3", status: "proses", catatan: "Sedang bangun batch-5 urut deadline terdekat" },
+            { id: "akun4", status: "submit", catatan: "ID 01a25eaf-e057-7754-8134-f65071fb8daf · repo bayipanda85-ux/houseplant-memory-akun4 — lolos check" }
           ] }
       ];
       var PROGRESS_ANGGOTA = [
-        { id: "ketua", submit: 17, proses: 1, catatan: "17 dari 18 tugas sudah submit. Kurang: Shortest Path Blitz (sudah dibangun, belum submit, deadline 13 Des 06:00 WIB)." },
-        { id: "akun1", submit: 18, proses: 0, catatan: "18 dari 18 tugas sudah submit — LENGKAP. Total submit keseluruhan 23, termasuk 5 bounty pagi 10 Des yang sudah dinyatakan tidak menang." },
-        { id: "akun2", submit: 12, proses: 5, catatan: "12 dari 18 sudah submit. Kurang: Two-Sentence AI Horror (terlewat) + 5 batch-4 (sudah dibangun + bundle, sedang dicek, belum submit)." },
-        { id: "akun3", submit: 13, proses: 5, catatan: "13 dari 18 sudah submit. Kurang: 5 batch-4 — sudah dibangun, bundle+check tertahan execution-risk; menunggu go-ahead langsung CEO di chat Akun 3." },
-        { id: "akun4", submit: 17, proses: 0, catatan: "17 dari 18 tugas sudah submit. Kurang: Two-Sentence AI Horror (terlewat)." }
+        { id: "ketua", submit: 17, proses: 11, catatan: "17 dari 29 tugas sudah submit. Kurang: Shortest Path Blitz (sudah dibangun, belum submit, deadline 13 Des 06:00 WIB) + 11 batch-5 (10 sudah dibangun, submit menunggu keputusan CEO; Session Expired belum ada repo — kena rate limit GitHub, coba lagi besok)." },
+        { id: "akun1", submit: 18, proses: 11, catatan: "18 dari 29 tugas sudah submit. Kurang: 11 batch-5 (10 sudah dibangun, minta izin submit setelah bundle+check; Funniest Error Message masih dibangun). Total submit keseluruhan 23, termasuk 5 bounty pagi 10 Des yang sudah dinyatakan tidak menang." },
+        { id: "akun2", submit: 12, proses: 5, catatan: "12 dari 29 sudah submit. Kurang: Two-Sentence AI Horror (terlewat) + 5 batch-4 (sudah dibangun + bundle, sedang dicek, belum submit) + 11 batch-5 (belum mulai — selesaikan batch-4 dulu)." },
+        { id: "akun3", submit: 13, proses: 16, catatan: "13 dari 29 sudah submit. Kurang: 5 batch-4 — sudah dibangun, bundle+check tertahan execution-risk; menunggu go-ahead langsung CEO di chat Akun 3 + 11 batch-5 (sedang dibangun urut deadline terdekat)." },
+        { id: "akun4", submit: 27, proses: 0, catatan: "27 dari 29 tugas sudah submit. Kurang: Two-Sentence AI Horror (terlewat) + Donut Duel batch-5 (belum submit)." }
       ];
 
       /* ---------- Elemen ---------- */
@@ -740,6 +1014,14 @@
       var replyBar = $("replyBar"), replySenderEl = $("replySender"), replyTextEl = $("replyText");
       var connDot = $("connDot"), connText = $("connText");
       var meChip = $("meChip"), changeIdBtn = $("changeIdBtn"), overlay = $("idOverlay");
+      var attachBtn = $("attachBtn"), fileInput = $("fileInput");
+      var attachBar = $("attachBar"), attachThumb = $("attachThumb");
+      var attachName = $("attachName"), attachMeta = $("attachMeta");
+      var attachStatus = $("attachStatus"), attachCancel = $("attachCancel");
+      var uploadProgress = $("uploadProgress"), uploadProgressBar = $("uploadProgressBar");
+      var mediaError = $("mediaError");
+      var lightbox = $("lightbox"), lightboxImg = $("lightboxImg");
+      var lightboxName = $("lightboxName"), lightboxSumber = null;
 
       /* ---------- Identitas (tersimpan di perangkat) ---------- */
       var KUNCI_IDENTITAS = "joyboy-office-chat-identitas";
@@ -816,9 +1098,9 @@
         wrap.innerHTML = "";
         var grid = el("div", "summary-grid");
         var cards = [
-          { label: "Total bounty", value: "$" + total, sub: "Dari 18 bounty make.fun (5 awal $66 + batch-3 $16 + batch-4 $10)", hl: true },
+          { label: "Total bounty", value: "$" + total, sub: "Dari 29 bounty make.fun (5 awal $66 + batch-3 $16 + batch-4 $10 + batch-5 $31)", hl: true },
           { label: "Total tugas", value: TUGAS.length + " tugas", sub: "Semua tanpa entry fee", hl: false },
-          { label: "Submit tim", value: totalSubmit + " submit", sub: "Dari 90 kemungkinan (5 orang × 18 tugas)", hl: false },
+          { label: "Submit tim", value: totalSubmit + " submit", sub: "Dari 145 kemungkinan (5 orang × 29 tugas)", hl: false },
           { label: "Status lolos", value: "Lolos check", sub: "Yang sudah submit lolos check awal · pemenang menunggu penilaian", hl: false }
         ];
         cards.forEach(function (c) {
@@ -942,6 +1224,456 @@
         return fmtHari.format(new Date(ts));
       }
 
+      /* ============================================================
+         MEDIA — foto, video, audio
+         ------------------------------------------------------------
+         Berkas media disimpan terpisah di node
+         joyboy-office-chat/media/{id} (data URL + mime + nama +
+         ukuran) supaya node messages tetap ringan. Pesan hanya
+         menyimpan rujukan: media {id, type, mime, name, size}.
+         Payload diambil saat bubble-nya tampil di layar.
+         ============================================================ */
+      var MAKS_MEDIA = 12 * 1024 * 1024;        // batas video & audio: 12 MB
+      var MAKS_FOTO_MENTAH = 25 * 1024 * 1024;  // foto dikompres dulu sebelum kirim
+      var dbRoot = null;
+      var berkasTerpilih = null;  // {file, type, name, size, mime, previewUrl}
+      var sedangMengirim = false;
+      var cacheMedia = {};        // id -> payload media yang sudah diambil
+      var janjiMedia = {};        // id -> Promise pengambilan payload
+
+      function formatUkuran(bytes) {
+        if (!bytes && bytes !== 0) return "";
+        if (bytes < 1024) return bytes + " B";
+        if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(0) + " KB";
+        return (bytes / (1024 * 1024)).toFixed(1).replace(".", ",") + " MB";
+      }
+      function labelTipe(type) {
+        if (type === "image") return "Foto";
+        if (type === "video") return "Video";
+        if (type === "audio") return "Audio";
+        return "Media";
+      }
+      function ringkasanPesan(p) {
+        var teks = String((p && p.text) || "").trim();
+        if (teks) return teks;
+        if (p && p.media) return "[" + labelTipe(p.media.type) + "]" + (p.media.name ? " " + p.media.name : "");
+        return "";
+      }
+      function ikonSvg(nama) {
+        var jalur = {
+          unduh: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
+          buka: '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"/>',
+          salin: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+          foto: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>',
+          video: '<path d="m16 10 6-3v10l-6-3"/><rect x="2" y="6" width="14" height="12" rx="2"/>',
+          audio: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>'
+        };
+        var s = document.createElement("span");
+        s.setAttribute("aria-hidden", "true");
+        s.style.cssText = "display:inline-flex;flex:0 0 auto;";
+        s.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:100%;height:100%">' + (jalur[nama] || "") + "</svg>";
+        return s;
+      }
+
+      /* ----- Download / buka / salin ----- */
+      function namaAman(nama, type) {
+        var bersih = String(nama || "").split(/[\\/]/).pop().trim();
+        if (!bersih) bersih = labelTipe(type).toLowerCase();
+        return bersih;
+      }
+      // SVG bisa membawa script: jangan pernah dibuka sebagai dokumen
+      // se-origin (blob URL). Unggahan SVG ditolak, SVG yang masuk tidak
+      // ditampilkan, dan jalur buka/download di bawah memaksanya menjadi
+      // berkas non-eksekutabel sebagai pertahanan berlapis.
+      function apakahSvg(sumber) {
+        if (!sumber) return false;
+        if (sumber.mime && /svg/i.test(sumber.mime)) return true;
+        if (sumber.dataUrl && /^data:image\/svg/i.test(sumber.dataUrl)) return true;
+        if (sumber.name && /\.svg$/i.test(sumber.name)) return true;
+        if (sumber.url && /\.svg($|[?#])/i.test(sumber.url)) return true;
+        return false;
+      }
+      function dataUrlKeBlob(dataUrl, mimePaksa) {
+        var koma = dataUrl.indexOf(",");
+        var kepala = dataUrl.slice(0, koma);
+        var mime = mimePaksa || (kepala.match(/data:([^;]+)/) || [])[1] || "application/octet-stream";
+        var biner = atob(dataUrl.slice(koma + 1));
+        var bytes = new Uint8Array(biner.length);
+        for (var i = 0; i < biner.length; i++) bytes[i] = biner.charCodeAt(i);
+        return new Blob([bytes], { type: mime });
+      }
+      function picuDownload(href, nama) {
+        var a = document.createElement("a");
+        a.href = href;
+        a.download = nama;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
+      function unduhSumber(sumber) {
+        var nama = namaAman(sumber.name, sumber.type);
+        if (sumber.dataUrl) {
+          try {
+            var urlObj = URL.createObjectURL(dataUrlKeBlob(sumber.dataUrl, apakahSvg(sumber) ? "application/octet-stream" : null));
+            picuDownload(urlObj, nama);
+            setTimeout(function () { URL.revokeObjectURL(urlObj); }, 4000);
+          } catch (e) { if (!apakahSvg(sumber)) picuDownload(sumber.dataUrl, nama); }
+          return;
+        }
+        if (sumber.url) {
+          // Coba unduh sebagai berkas; bila server asal menolak (CORS), buka di tab baru.
+          fetch(sumber.url).then(function (r) {
+            if (!r.ok) throw new Error("gagal");
+            return r.blob();
+          }).then(function (blob) {
+            if (apakahSvg(sumber)) blob = new Blob([blob], { type: "application/octet-stream" });
+            var urlObj = URL.createObjectURL(blob);
+            picuDownload(urlObj, nama);
+            setTimeout(function () { URL.revokeObjectURL(urlObj); }, 4000);
+          }).catch(function () {
+            window.open(sumber.urlAsli || sumber.url, "_blank", "noopener");
+          });
+        }
+      }
+      function bukaSumber(sumber) {
+        // SVG tidak pernah dibuka sebagai dokumen: paksa jadi unduhan.
+        if (apakahSvg(sumber)) { unduhSumber(sumber); return; }
+        if (sumber.dataUrl) {
+          try {
+            var urlObj = URL.createObjectURL(dataUrlKeBlob(sumber.dataUrl));
+            window.open(urlObj, "_blank", "noopener");
+            setTimeout(function () { URL.revokeObjectURL(urlObj); }, 60000);
+            return;
+          } catch (e) { /* lanjut ke cara berikutnya */ }
+        }
+        if (sumber.url) window.open(sumber.urlAsli || sumber.url, "_blank", "noopener");
+      }
+      function tutupSemuaMenuMedia() {
+        document.querySelectorAll(".media-menu.open").forEach(function (m) { m.classList.remove("open"); });
+      }
+      document.addEventListener("click", function (ev) {
+        if (!ev.target.closest || !ev.target.closest(".media-actions")) tutupSemuaMenuMedia();
+      });
+      document.addEventListener("keydown", function (ev) {
+        if (ev.key === "Escape") { tutupSemuaMenuMedia(); tutupLightbox(); }
+      });
+
+      function buatAksiMedia(sumber) {
+        var aksi = document.createElement("div");
+        aksi.className = "media-actions";
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn-download";
+        btn.setAttribute("aria-haspopup", "menu");
+        btn.setAttribute("aria-label", "Menu download " + labelTipe(sumber.type).toLowerCase());
+        var ik = ikonSvg("unduh"); ik.style.width = "15px"; ik.style.height = "15px";
+        btn.appendChild(ik);
+        btn.appendChild(document.createTextNode("Download ▾"));
+
+        var menu = document.createElement("div");
+        menu.className = "media-menu";
+        menu.setAttribute("role", "menu");
+        function itemMenu(ikon, label, jalan) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.setAttribute("role", "menuitem");
+          var i2 = ikonSvg(ikon); i2.style.width = "16px"; i2.style.height = "16px";
+          b.appendChild(i2);
+          var t = document.createElement("span"); t.textContent = label;
+          b.appendChild(t);
+          b.addEventListener("click", function () { tutupSemuaMenuMedia(); jalan(b, t); });
+          menu.appendChild(b);
+          return b;
+        }
+        itemMenu("unduh", "Download file", function () { unduhSumber(sumber); });
+        itemMenu("buka", "Buka di tab baru", function () { bukaSumber(sumber); });
+        if (sumber.url) {
+          itemMenu("salin", "Salin tautan", function (b, t) {
+            var tautan = sumber.urlAsli || sumber.url;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(tautan).then(function () {
+                t.textContent = "Tautan tersalin ✓";
+                setTimeout(function () { t.textContent = "Salin tautan"; }, 1800);
+              }).catch(function () { t.textContent = "Gagal menyalin"; });
+            }
+          });
+        }
+        btn.addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          var sudahTerbuka = menu.classList.contains("open");
+          tutupSemuaMenuMedia();
+          if (!sudahTerbuka) menu.classList.add("open");
+        });
+        aksi.appendChild(btn);
+        aksi.appendChild(menu);
+        return aksi;
+      }
+
+      /* ----- Lightbox foto ----- */
+      function bukaLightbox(sumber) {
+        lightboxSumber = sumber;
+        lightboxImg.src = sumber.dataUrl || sumber.url || "";
+        lightboxImg.alt = sumber.name || "Foto dari ruang chat";
+        lightboxName.textContent = namaAman(sumber.name, sumber.type) + (sumber.size ? " · " + formatUkuran(sumber.size) : "");
+        lightbox.hidden = false;
+      }
+      function tutupLightbox() {
+        if (lightbox.hidden) return;
+        lightbox.hidden = true;
+        lightboxImg.removeAttribute("src");
+        lightboxSumber = null;
+      }
+      $("lightboxClose").addEventListener("click", tutupLightbox);
+      lightbox.addEventListener("click", function (ev) { if (ev.target === lightbox) tutupLightbox(); });
+      $("lightboxDownload").addEventListener("click", function () {
+        if (lightboxSumber) unduhSumber(lightboxSumber);
+      });
+
+      /* ----- Elemen media di bubble ----- */
+      function buatElemenMedia(sumber) {
+        var wrap = document.createElement("div");
+        wrap.className = "media-wrap";
+        var src = sumber.dataUrl || sumber.url || "";
+        function tambahGagal() {
+          if (wrap.querySelector(".media-gagal")) return;
+          var g = document.createElement("div");
+          g.className = "media-gagal";
+          g.textContent = labelTipe(sumber.type) + " tidak bisa ditampilkan di sini. Gunakan menu Download atau Buka di tab baru di bawah.";
+          wrap.insertBefore(g, wrap.firstChild);
+        }
+        if (sumber.type === "image") {
+          var img = document.createElement("img");
+          img.className = "media-img";
+          img.src = src;
+          img.alt = sumber.name || "Foto dari ruang chat";
+          img.loading = "lazy";
+          img.title = "Ketuk untuk melihat ukuran penuh";
+          img.addEventListener("click", function () { bukaLightbox(sumber); });
+          img.addEventListener("error", function () { img.remove(); tambahGagal(); });
+          wrap.appendChild(img);
+        } else if (sumber.type === "video") {
+          var vid = document.createElement("video");
+          vid.className = "media-video";
+          vid.controls = true;
+          vid.preload = "metadata";
+          vid.playsInline = true;
+          vid.src = src;
+          vid.addEventListener("error", tambahGagal);
+          wrap.appendChild(vid);
+        } else if (sumber.type === "audio") {
+          var aud = document.createElement("audio");
+          aud.className = "media-audio";
+          aud.controls = true;
+          aud.preload = "metadata";
+          aud.src = src;
+          aud.addEventListener("error", tambahGagal);
+          wrap.appendChild(aud);
+        } else {
+          // Tautan berkas tanpa ekstensi jelas (mis. lampiran GitHub / Google Drive):
+          // coba sebagai video dulu, bila gagal coba sebagai foto.
+          var vidU = document.createElement("video");
+          vidU.className = "media-video";
+          vidU.controls = true;
+          vidU.preload = "metadata";
+          vidU.playsInline = true;
+          vidU.src = src;
+          vidU.addEventListener("error", function () {
+            vidU.remove();
+            var imgU = document.createElement("img");
+            imgU.className = "media-img";
+            imgU.src = src;
+            imgU.alt = sumber.name || "Media dari ruang chat";
+            imgU.addEventListener("click", function () { bukaLightbox(sumber); });
+            imgU.addEventListener("error", function () { imgU.remove(); tambahGagal(); });
+            wrap.insertBefore(imgU, wrap.firstChild);
+          });
+          wrap.appendChild(vidU);
+        }
+        var meta = document.createElement("div");
+        meta.className = "media-meta";
+        meta.textContent = labelTipe(sumber.type) +
+          (sumber.name ? " · " + sumber.name : "") +
+          (sumber.size ? " · " + formatUkuran(sumber.size) : "");
+        wrap.appendChild(meta);
+        wrap.appendChild(buatAksiMedia(sumber));
+        return wrap;
+      }
+
+      /* ----- Media dari Firebase (diambil saat bubble tampil) ----- */
+      function ambilMedia(id) {
+        if (cacheMedia[id]) return Promise.resolve(cacheMedia[id]);
+        if (janjiMedia[id]) return janjiMedia[id];
+        if (!dbRoot) return Promise.reject(new Error("belum terhubung"));
+        janjiMedia[id] = dbRoot.ref("joyboy-office-chat/media/" + id).once("value").then(function (snap) {
+          var v = snap.val();
+          if (v && apakahSvg(v)) {
+            var eSvg = new Error("Media SVG tidak ditampilkan demi keamanan. Minta pengirim mengirim ulang sebagai JPG atau PNG.");
+            eSvg.ramah = true;
+            throw eSvg;
+          }
+          if (!v || !v.dataUrl || !/^data:(image|video|audio)\//.test(v.dataUrl)) {
+            throw new Error("media tidak ditemukan");
+          }
+          cacheMedia[id] = v;
+          return v;
+        }).catch(function (err) {
+          delete janjiMedia[id];
+          throw err;
+        });
+        return janjiMedia[id];
+      }
+      var pengamatMedia = ("IntersectionObserver" in window) ? new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting) {
+            pengamatMedia.unobserve(en.target);
+            muatMediaKe(en.target);
+          }
+        });
+      }, { root: messagesEl, rootMargin: "300px" }) : null;
+
+      function muatMediaKe(placeholder) {
+        var meta = placeholder._mediaMeta;
+        if (!meta || placeholder._mediaDimuat) return;
+        placeholder._mediaDimuat = true;
+        ambilMedia(meta.id).then(function (payload) {
+          var sumber = {
+            type: payload.type || meta.type,
+            mime: payload.mime || meta.mime,
+            name: payload.name || meta.name,
+            size: payload.size || meta.size,
+            dataUrl: payload.dataUrl
+          };
+          var baru = buatElemenMedia(sumber);
+          if (placeholder.parentNode) {
+            var bubbleInduk = placeholder.parentNode;
+            placeholder.replaceWith(baru);
+            pindahAksiSetelahKeterangan(bubbleInduk);
+          }
+        }).catch(function (err) {
+          placeholder._mediaDimuat = false;
+          placeholder.innerHTML = "";
+          var g = document.createElement("div");
+          g.className = "media-gagal";
+          g.textContent = (err && err.ramah)
+            ? err.message
+            : labelTipe(meta.type) + " gagal dimuat" + (meta.name ? " (" + meta.name + ")" : "") + ". Periksa koneksi internet.";
+          var coba = document.createElement("button");
+          coba.type = "button";
+          coba.textContent = "Coba muat lagi";
+          coba.addEventListener("click", function () { muatMediaKe(placeholder); });
+          g.appendChild(coba);
+          placeholder.appendChild(g);
+        });
+      }
+      function buatPlaceholderMedia(meta) {
+        if (cacheMedia[meta.id]) {
+          var p = cacheMedia[meta.id];
+          return buatElemenMedia({
+            type: p.type || meta.type, mime: p.mime || meta.mime,
+            name: p.name || meta.name, size: p.size || meta.size, dataUrl: p.dataUrl
+          });
+        }
+        var wrap = document.createElement("div");
+        wrap.className = "media-wrap";
+        wrap._mediaMeta = meta;
+        var muat = document.createElement("div");
+        muat.className = "media-loading";
+        muat.textContent = "Memuat " + labelTipe(meta.type).toLowerCase() +
+          (meta.name ? " · " + meta.name : "") +
+          (meta.size ? " · " + formatUkuran(meta.size) : "") + "…";
+        wrap.appendChild(muat);
+        // Tunda pengambilan sampai bubble mendekati area terlihat.
+        setTimeout(function () {
+          if (pengamatMedia && wrap.isConnected) pengamatMedia.observe(wrap);
+          else muatMediaKe(wrap);
+        }, 0);
+        return wrap;
+      }
+
+      // Tombol Download ditaruh setelah keterangan (caption), bukan di
+      // antara media dan keterangannya.
+      function pindahAksiSetelahKeterangan(bubble) {
+        if (!bubble || !bubble.querySelector) return;
+        var aksi = bubble.querySelector(".media-actions");
+        var teks = bubble.querySelector(":scope > .text");
+        if (aksi && teks && aksi.parentNode !== bubble) teks.after(aksi);
+      }
+
+      /* ----- Deteksi tautan media di teks pesan ----- */
+      var EKSTENSI_MEDIA = {
+        jpg: "image", jpeg: "image", png: "image", gif: "image", webp: "image", bmp: "image", avif: "image",
+        mp4: "video", webm: "video", mov: "video", m4v: "video", ogv: "video",
+        mp3: "audio", wav: "audio", m4a: "audio", aac: "audio", flac: "audio", opus: "audio", ogg: "audio"
+      };
+      function analisisUrlMedia(urlStr) {
+        var u;
+        try { u = new URL(urlStr); } catch (e) { return null; }
+        if (u.protocol !== "http:" && u.protocol !== "https:") return null;
+        var segmen = u.pathname.split("/").filter(Boolean);
+        var terakhir = segmen.length ? segmen[segmen.length - 1] : "";
+        var cocok = terakhir.match(/\.([a-z0-9]{2,5})$/i);
+        var type = cocok ? EKSTENSI_MEDIA[cocok[1].toLowerCase()] : null;
+        var nama = "";
+        try { nama = decodeURIComponent(terakhir); } catch (e) { nama = terakhir; }
+        if (type) return { type: type, name: nama || (labelTipe(type).toLowerCase() + "." + cocok[1].toLowerCase()), url: urlStr, urlAsli: urlStr };
+        // Lampiran GitHub tanpa ekstensi (biasanya video/foto hasil unggahan).
+        if (u.hostname === "github.com" && u.pathname.indexOf("/user-attachments/assets/") !== -1) {
+          return { type: "unknown", name: "media-lampiran", url: urlStr, urlAsli: urlStr };
+        }
+        // Google Drive: ubah tautan berbagi menjadi tautan unduh langsung.
+        if (u.hostname === "drive.google.com") {
+          var m = u.pathname.match(/\/file\/d\/([^/]+)/);
+          var idDrive = m ? m[1] : u.searchParams.get("id");
+          if (idDrive) {
+            return {
+              type: "unknown", name: "media-drive",
+              url: "https://drive.google.com/uc?export=download&id=" + encodeURIComponent(idDrive),
+              urlAsli: urlStr
+            };
+          }
+        }
+        return null;
+      }
+      function potongTandaBacaAkhir(urlStr) {
+        var hasil = urlStr;
+        while (/[.,!?;:'"”’]$/.test(hasil)) hasil = hasil.slice(0, -1);
+        while (hasil.endsWith(")") && hasil.indexOf("(") === -1) hasil = hasil.slice(0, -1);
+        while (hasil.endsWith("]") && hasil.indexOf("[") === -1) hasil = hasil.slice(0, -1);
+        return hasil;
+      }
+      function deteksiMediaDiTeks(text) {
+        var hasil = [];
+        var terlihat = {};
+        var re = /https?:\/\/[^\s<>"']+/g;
+        var m;
+        while ((m = re.exec(String(text || ""))) !== null && hasil.length < 3) {
+          var bersih = potongTandaBacaAkhir(m[0]);
+          if (!bersih || terlihat[bersih]) continue;
+          var info = analisisUrlMedia(bersih);
+          if (info) { terlihat[bersih] = true; hasil.push(info); }
+        }
+        return hasil;
+      }
+      function renderTeksDenganTautan(elTeks, text) {
+        var re = /https?:\/\/[^\s<>"']+/g;
+        var terakhir = 0;
+        var m;
+        var str = String(text || "");
+        while ((m = re.exec(str)) !== null) {
+          var bersih = potongTandaBacaAkhir(m[0]);
+          if (!bersih) continue;
+          if (m.index > terakhir) elTeks.appendChild(document.createTextNode(str.slice(terakhir, m.index)));
+          var a = document.createElement("a");
+          a.href = bersih;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.textContent = bersih;
+          elTeks.appendChild(a);
+          terakhir = m.index + bersih.length;
+        }
+        if (terakhir < str.length) elTeks.appendChild(document.createTextNode(str.slice(terakhir)));
+      }
+
       /* ---------- Render pesan ---------- */
       var pesanMap = {};   // id -> data pesan
       var urutanPesan = []; // id terurut waktu
@@ -953,7 +1685,9 @@
         var a = cariAnggota(p.senderId);
         var own = identitasSaya && p.senderId === identitasSaya;
         var wrap = document.createElement("div");
-        wrap.className = "msg" + (own ? " own" : "");
+        var mediaDiTeks = (!p.media && p.text) ? deteksiMediaDiTeks(p.text) : [];
+        var adaMedia = !!(p.media || mediaDiTeks.length);
+        wrap.className = "msg" + (own ? " own" : "") + (adaMedia ? " has-media" : "");
         wrap.id = "msg-" + id;
 
         var av = document.createElement("div");
@@ -984,10 +1718,39 @@
           bubble.appendChild(q);
         }
 
-        var tx = document.createElement("div");
-        tx.className = "text";
-        tx.textContent = escapeTeks(p.text);
-        bubble.appendChild(tx);
+        // Media terlampir: rujukan ke node media, atau payload langsung
+        // (dataUrl/url) bila dikirim klien lain dengan format itu.
+        if (p.media) {
+          var md = p.media;
+          if (apakahSvg(md)) {
+            var tolakSvg = document.createElement("div");
+            tolakSvg.className = "media-wrap";
+            var kotakSvg = document.createElement("div");
+            kotakSvg.className = "media-gagal";
+            kotakSvg.textContent = "Media SVG tidak ditampilkan demi keamanan. Minta pengirim mengirim ulang sebagai JPG atau PNG.";
+            tolakSvg.appendChild(kotakSvg);
+            bubble.appendChild(tolakSvg);
+          } else if (md.dataUrl && /^data:(image|video|audio)\//.test(md.dataUrl)) {
+            bubble.appendChild(buatElemenMedia({ type: md.type, mime: md.mime, name: md.name, size: md.size, dataUrl: md.dataUrl }));
+          } else if (md.url && /^https?:\/\//.test(md.url)) {
+            bubble.appendChild(buatElemenMedia({ type: md.type, mime: md.mime, name: md.name, size: md.size, url: md.url, urlAsli: md.url }));
+          } else if (md.id) {
+            bubble.appendChild(buatPlaceholderMedia({ id: md.id, type: md.type, mime: md.mime, name: md.name, size: md.size }));
+          }
+        }
+
+        if (p.text && String(p.text).trim()) {
+          var tx = document.createElement("div");
+          tx.className = "text";
+          renderTeksDenganTautan(tx, p.text);
+          bubble.appendChild(tx);
+        }
+
+        // Tautan media yang dikirim sebagai teks biasa ikut ditampilkan.
+        mediaDiTeks.forEach(function (info) {
+          bubble.appendChild(buatElemenMedia(info));
+        });
+        if (p.media) pindahAksiSetelahKeterangan(bubble);
 
         var foot = document.createElement("div");
         foot.className = "foot";
@@ -997,9 +1760,10 @@
         var rb = document.createElement("button");
         rb.type = "button"; rb.className = "reply-btn"; rb.textContent = "Balas";
         rb.addEventListener("click", function () {
-          balasKe = { id: id, senderId: p.senderId, senderNama: a.nama, text: escapeTeks(p.text) };
+          var ringkas = ringkasanPesan(p);
+          balasKe = { id: id, senderId: p.senderId, senderNama: a.nama, text: ringkas };
           replySenderEl.textContent = "Membalas " + a.nama;
-          replyTextEl.textContent = escapeTeks(p.text);
+          replyTextEl.textContent = ringkas;
           replyBar.classList.add("show");
           inputEl.focus();
         });
@@ -1018,26 +1782,30 @@
         setTimeout(function () { el.classList.remove("flash"); }, 1600);
       }
 
+      var hariTerakhirRender = "";
+      function buatPemisahHari(ts) {
+        var sep = document.createElement("div");
+        sep.className = "day-sep";
+        sep.textContent = labelHari(ts || Date.now());
+        return sep;
+      }
       function renderSemuaPesan(pertahankanPosisi) {
         var scrollLama = messagesEl.scrollTop;
         messagesEl.innerHTML = "";
+        hariTerakhirRender = "";
         if (urutanPesan.length === 0) {
           messagesEl.appendChild(emptyEl);
           emptyEl.style.display = "";
           return;
         }
         emptyEl.style.display = "none";
-        var hariTerakhir = "";
         urutanPesan.forEach(function (id) {
           var p = pesanMap[id];
           if (!p) return;
           var kunciHari = fmtKunciHari.format(new Date(p.ts || Date.now()));
-          if (kunciHari !== hariTerakhir) {
-            hariTerakhir = kunciHari;
-            var sep = document.createElement("div");
-            sep.className = "day-sep";
-            sep.textContent = labelHari(p.ts || Date.now());
-            messagesEl.appendChild(sep);
+          if (kunciHari !== hariTerakhirRender) {
+            hariTerakhirRender = kunciHari;
+            messagesEl.appendChild(buatPemisahHari(p.ts));
           }
           messagesEl.appendChild(buatElemenPesan(id, p));
         });
@@ -1054,7 +1822,21 @@
           return tx - ty;
         });
         var dekatBawah = messagesEl.scrollHeight - messagesEl.scrollTop - messagesEl.clientHeight < 220;
-        renderSemuaPesan(!dekatBawah);
+        var palingBaru = urutanPesan[urutanPesan.length - 1] === id;
+        var sudahAdaBubble = !!messagesEl.querySelector(".msg");
+        if (palingBaru && sudahAdaBubble) {
+          // Tambahkan bubble baru saja, tanpa me-render ulang semuanya,
+          // supaya video/audio yang sedang diputar tidak ter-reset.
+          var kunciHari = fmtKunciHari.format(new Date(p.ts || Date.now()));
+          if (kunciHari !== hariTerakhirRender) {
+            hariTerakhirRender = kunciHari;
+            messagesEl.appendChild(buatPemisahHari(p.ts));
+          }
+          messagesEl.appendChild(buatElemenPesan(id, p));
+          if (dekatBawah) messagesEl.scrollTop = messagesEl.scrollHeight;
+        } else {
+          renderSemuaPesan(!dekatBawah);
+        }
       }
 
       $("replyCancel").addEventListener("click", function () {
@@ -1069,13 +1851,15 @@
       function segarkanStatusKirim() {
         var bisa = terhubung && !!identitasSaya;
         inputEl.disabled = !bisa;
-        sendBtn.disabled = !bisa;
+        sendBtn.disabled = !bisa || sedangMengirim;
+        attachBtn.disabled = !bisa || sedangMengirim;
+        sendBtn.textContent = sedangMengirim ? "Mengirim…" : "Kirim";
         if (!terhubung) {
           inputEl.placeholder = "Chat belum terhubung — menunggu konfigurasi Firebase…";
         } else if (!identitasSaya) {
           inputEl.placeholder = "Pilih identitas dulu untuk mulai chat…";
         } else {
-          inputEl.placeholder = "Tulis pesan sebagai " + cariAnggota(identitasSaya).nama + "…";
+          inputEl.placeholder = "Tulis pesan…";
         }
       }
 
@@ -1101,6 +1885,7 @@
         try {
           firebase.initializeApp(FIREBASE_CONFIG);
           var db = firebase.database();
+          dbRoot = db;
           dbRef = db.ref("joyboy-office-chat/messages");
 
           db.ref(".info/connected").on("value", function (snap) {
@@ -1108,9 +1893,15 @@
             else setStatusKoneksi(false, "Koneksi terputus — mencoba menyambung lagi…");
           });
 
-          emptyText.textContent = "Belum ada pesan. Mulai percakapan pertama untuk tim Joy Boy Office.";
+          emptyText.textContent = "Belum ada pesan. Mulai percakapan pertama untuk tim Joy Boy Office — bisa teks, foto, video, atau audio.";
           dbRef.limitToLast(300).on("child_added", function (snap) {
             tambahPesan(snap.key, snap.val(), true);
+          });
+          dbRef.on("child_changed", function (snap) {
+            if (pesanMap[snap.key]) {
+              pesanMap[snap.key] = snap.val();
+              renderSemuaPesan(true);
+            }
           });
           dbRef.on("child_removed", function (snap) {
             delete pesanMap[snap.key];
@@ -1141,26 +1932,308 @@
         inputEl.style.height = Math.min(inputEl.scrollHeight, 120) + "px";
       });
 
+      /* ---------- Lampiran media ---------- */
+      function tampilkanErrorMedia(pesan) {
+        mediaError.textContent = pesan;
+        mediaError.hidden = false;
+      }
+      function sembunyikanErrorMedia() {
+        mediaError.hidden = true;
+        mediaError.textContent = "";
+      }
+      function bersihkanLampiran() {
+        if (berkasTerpilih && berkasTerpilih.previewUrl) URL.revokeObjectURL(berkasTerpilih.previewUrl);
+        berkasTerpilih = null;
+        attachBar.hidden = true;
+        attachThumb.innerHTML = "";
+        attachName.textContent = "";
+        attachMeta.textContent = "";
+        attachStatus.textContent = "";
+        uploadProgress.hidden = true;
+        uploadProgress.classList.remove("indeterminate");
+        uploadProgressBar.style.width = "0";
+        fileInput.value = "";
+      }
+      function pilihBerkas(file) {
+        if (!file) return;
+        sembunyikanErrorMedia();
+        var type = (file.type || "").split("/")[0];
+        if (/svg/i.test(file.type || "") || /\.svg$/i.test(file.name || "")) {
+          tampilkanErrorMedia("Berkas SVG tidak bisa dikirim demi keamanan. Ubah dulu ke JPG atau PNG, lalu coba lagi.");
+          return;
+        }
+        if (type !== "image" && type !== "video" && type !== "audio") {
+          tampilkanErrorMedia("Berkas “" + file.name + "” bukan foto, video, atau audio. Pilih berkas media lain ya.");
+          return;
+        }
+        if ((type === "video" || type === "audio") && file.size > MAKS_MEDIA) {
+          tampilkanErrorMedia(labelTipe(type) + " terlalu besar (" + formatUkuran(file.size) + "). Maksimal " + formatUkuran(MAKS_MEDIA) + " — kompres atau potong dulu, lalu coba lagi.");
+          return;
+        }
+        if (type === "image" && file.size > MAKS_FOTO_MENTAH) {
+          tampilkanErrorMedia("Foto terlalu besar (" + formatUkuran(file.size) + "). Maksimal " + formatUkuran(MAKS_FOTO_MENTAH) + " sebelum dikompres.");
+          return;
+        }
+        if (berkasTerpilih && berkasTerpilih.previewUrl) URL.revokeObjectURL(berkasTerpilih.previewUrl);
+        berkasTerpilih = {
+          file: file, type: type, name: file.name || labelTipe(type).toLowerCase(),
+          size: file.size, mime: file.type, previewUrl: URL.createObjectURL(file)
+        };
+        attachThumb.innerHTML = "";
+        if (type === "image") {
+          var img = document.createElement("img");
+          img.src = berkasTerpilih.previewUrl;
+          img.alt = "";
+          attachThumb.appendChild(img);
+        } else if (type === "video") {
+          var vid = document.createElement("video");
+          vid.src = berkasTerpilih.previewUrl;
+          vid.muted = true;
+          vid.playsInline = true;
+          vid.preload = "metadata";
+          attachThumb.appendChild(vid);
+        } else {
+          var ik = ikonSvg("audio");
+          ik.style.width = "24px"; ik.style.height = "24px";
+          attachThumb.appendChild(ik);
+        }
+        attachName.textContent = berkasTerpilih.name;
+        attachMeta.textContent = labelTipe(type) + " · " + formatUkuran(file.size) +
+          (type === "image" && file.size > 800 * 1024 && file.type !== "image/gif" ? " · akan dikompres sebelum dikirim" : "") +
+          " · keterangan boleh ditulis di kolom pesan";
+        attachStatus.textContent = "";
+        uploadProgress.hidden = true;
+        attachBar.hidden = false;
+        inputEl.focus();
+      }
+      attachBtn.addEventListener("click", function () { fileInput.click(); });
+      fileInput.addEventListener("change", function () {
+        var file = fileInput.files && fileInput.files[0];
+        fileInput.value = "";
+        pilihBerkas(file);
+      });
+      attachCancel.addEventListener("click", function () {
+        if (sedangMengirim) return;
+        bersihkanLampiran();
+        sembunyikanErrorMedia();
+        inputEl.focus();
+      });
+
+      // Tempel (paste) dan seret-jatuh (drag & drop) berkas media.
+      document.addEventListener("paste", function (ev) {
+        if (overlay.classList.contains("show")) return;
+        if (!$("chatPanel").classList.contains("active")) return;
+        var berkas = ev.clipboardData && ev.clipboardData.files;
+        if (berkas && berkas.length) {
+          for (var i = 0; i < berkas.length; i++) {
+            if (/^(image|video|audio)\//.test(berkas[i].type || "")) {
+              ev.preventDefault();
+              pilihBerkas(berkas[i]);
+              return;
+            }
+          }
+        }
+      });
+      var chatPanelEl = $("chatPanel");
+      chatPanelEl.addEventListener("dragover", function (ev) {
+        if (ev.dataTransfer && Array.prototype.indexOf.call(ev.dataTransfer.types || [], "Files") !== -1) {
+          ev.preventDefault();
+          chatPanelEl.classList.add("dragover");
+        }
+      });
+      chatPanelEl.addEventListener("dragleave", function (ev) {
+        if (!chatPanelEl.contains(ev.relatedTarget)) chatPanelEl.classList.remove("dragover");
+      });
+      chatPanelEl.addEventListener("drop", function (ev) {
+        chatPanelEl.classList.remove("dragover");
+        var berkas = ev.dataTransfer && ev.dataTransfer.files;
+        if (berkas && berkas.length) {
+          ev.preventDefault();
+          pilihBerkas(berkas[0]);
+        }
+      });
+
+      function aturProgres(persen, status) {
+        uploadProgress.hidden = false;
+        if (persen === null) {
+          uploadProgress.classList.add("indeterminate");
+        } else {
+          uploadProgress.classList.remove("indeterminate");
+          uploadProgressBar.style.width = Math.max(0, Math.min(100, persen)) + "%";
+        }
+        attachStatus.textContent = status || "";
+      }
+      function kompresFoto(file) {
+        // Foto kecil / GIF dikirim apa adanya; sisanya diperkecil
+        // maks 1600px dan disimpan sebagai JPEG kualitas 0,85.
+        // (SVG sudah ditolak di pilihBerkas.)
+        if (file.type === "image/gif" || file.size <= 800 * 1024) {
+          return Promise.resolve({ blob: file, name: file.name, mime: file.type });
+        }
+        return new Promise(function (selesai, gagal) {
+          var url = URL.createObjectURL(file);
+          var img = new Image();
+          img.onload = function () {
+            URL.revokeObjectURL(url);
+            var skala = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+            var lebar = Math.max(1, Math.round(img.naturalWidth * skala));
+            var tinggi = Math.max(1, Math.round(img.naturalHeight * skala));
+            var kanvas = document.createElement("canvas");
+            kanvas.width = lebar;
+            kanvas.height = tinggi;
+            var ctx = kanvas.getContext("2d");
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, lebar, tinggi);
+            ctx.drawImage(img, 0, 0, lebar, tinggi);
+            kanvas.toBlob(function (blob) {
+              if (!blob) { gagal(new Error("kompres gagal")); return; }
+              var nama = (file.name || "foto").replace(/\.[^.]+$/, "") + ".jpg";
+              selesai({ blob: blob, name: nama, mime: "image/jpeg" });
+            }, "image/jpeg", 0.85);
+          };
+          img.onerror = function () {
+            URL.revokeObjectURL(url);
+            gagal(new Error("format foto tidak terbaca"));
+          };
+          img.src = url;
+        }).catch(function () {
+          // Browser tidak bisa memproses formatnya (mis. HEIC): kirim berkas
+          // aslinya bila ukurannya masih dalam batas, agar tetap bisa diunduh.
+          if (file.size <= MAKS_MEDIA) return { blob: file, name: file.name, mime: file.type };
+          var e = new Error("Format foto ini tidak bisa diproses browser dan ukurannya melebihi " + formatUkuran(MAKS_MEDIA) + ". Ubah dulu ke JPG/PNG, lalu coba lagi.");
+          e.ramah = true;
+          throw e;
+        });
+      }
+      function bacaSebagaiDataUrl(blob, saatProgres) {
+        return new Promise(function (selesai, gagal) {
+          var pembaca = new FileReader();
+          pembaca.onprogress = function (ev) {
+            if (ev.lengthComputable && saatProgres) saatProgres(ev.loaded / ev.total);
+          };
+          pembaca.onload = function () { selesai(pembaca.result); };
+          pembaca.onerror = function () { gagal(new Error("berkas gagal dibaca")); };
+          pembaca.readAsDataURL(blob);
+        });
+      }
+
       function kirimPesan() {
         var teks = inputEl.value.trim();
-        if (!teks || !dbRef || !identitasSaya) return;
-        var data = {
-          senderId: identitasSaya,
-          text: teks,
-          ts: firebase.database.ServerValue.TIMESTAMP
-        };
-        if (balasKe) {
-          data.replyTo = { id: balasKe.id, senderId: balasKe.senderId, text: balasKe.text.slice(0, 300) };
+        if ((!teks && !berkasTerpilih) || !dbRef || !identitasSaya || sedangMengirim) return;
+        sembunyikanErrorMedia();
+
+        if (!berkasTerpilih) {
+          var dataTeks = {
+            senderId: identitasSaya,
+            text: teks,
+            ts: firebase.database.ServerValue.TIMESTAMP
+          };
+          if (balasKe) {
+            dataTeks.replyTo = { id: balasKe.id, senderId: balasKe.senderId, text: balasKe.text.slice(0, 300) };
+          }
+          inputEl.value = "";
+          inputEl.style.height = "auto";
+          balasKe = null;
+          replyBar.classList.remove("show");
+          dbRef.push(dataTeks).catch(function () {
+            inputEl.value = teks;
+            connText.textContent = "Pesan gagal terkirim — periksa koneksi, lalu coba lagi";
+          });
+          inputEl.focus();
+          return;
         }
-        inputEl.value = "";
-        inputEl.style.height = "auto";
-        balasKe = null;
-        replyBar.classList.remove("show");
-        dbRef.push(data).catch(function () {
-          inputEl.value = teks;
-          connText.textContent = "Pesan gagal terkirim — periksa koneksi, lalu coba lagi";
+
+        // Kirim media: payload ke node media, rujukan ke node messages.
+        var lampiran = berkasTerpilih;
+        var balasan = balasKe;
+        sedangMengirim = true;
+        attachCancel.disabled = true;
+        segarkanStatusKirim();
+        aturProgres(5, lampiran.type === "image" ? "Menyiapkan foto…" : "Menyiapkan " + labelTipe(lampiran.type).toLowerCase() + "…");
+
+        var mediaRef = null;
+        var mediaTerunggah = false;
+        var siapkan = (lampiran.type === "image")
+          ? kompresFoto(lampiran.file)
+          : Promise.resolve({ blob: lampiran.file, name: lampiran.name, mime: lampiran.mime });
+
+        siapkan.then(function (hasil) {
+          if (hasil.blob.size > MAKS_MEDIA) {
+            var e = new Error(labelTipe(lampiran.type) + " terlalu besar setelah disiapkan (" + formatUkuran(hasil.blob.size) + "). Maksimal " + formatUkuran(MAKS_MEDIA) + ".");
+            e.ramah = true;
+            throw e;
+          }
+          lampiran._siap = hasil;
+          aturProgres(15, "Membaca berkas…");
+          return bacaSebagaiDataUrl(hasil.blob, function (rasio) {
+            aturProgres(15 + rasio * 45, "Membaca berkas… " + Math.round(rasio * 100) + "%");
+          });
+        }).then(function (dataUrl) {
+          var hasil = lampiran._siap;
+          aturProgres(null, "Mengunggah " + labelTipe(lampiran.type).toLowerCase() + " (" + formatUkuran(hasil.blob.size) + ")… jangan tutup halaman ini.");
+          mediaRef = dbRoot.ref("joyboy-office-chat/media").push();
+          return mediaRef.set({
+            dataUrl: dataUrl,
+            type: lampiran.type,
+            mime: hasil.mime || lampiran.mime,
+            name: hasil.name || lampiran.name,
+            size: hasil.blob.size,
+            senderId: identitasSaya,
+            ts: firebase.database.ServerValue.TIMESTAMP
+          }).then(function () {
+            mediaTerunggah = true;
+            // Payload sendiri langsung masuk cache agar bubble tampil tanpa unduh ulang.
+            cacheMedia[mediaRef.key] = {
+              dataUrl: dataUrl, type: lampiran.type, mime: hasil.mime || lampiran.mime,
+              name: hasil.name || lampiran.name, size: hasil.blob.size
+            };
+          });
+        }).then(function () {
+          var hasil = lampiran._siap;
+          aturProgres(95, "Mengirim pesan…");
+          var data = {
+            senderId: identitasSaya,
+            text: teks,
+            ts: firebase.database.ServerValue.TIMESTAMP,
+            media: {
+              id: mediaRef.key,
+              type: lampiran.type,
+              mime: hasil.mime || lampiran.mime,
+              name: hasil.name || lampiran.name,
+              size: hasil.blob.size
+            }
+          };
+          if (balasan) {
+            data.replyTo = { id: balasan.id, senderId: balasan.senderId, text: balasan.text.slice(0, 300) };
+          }
+          return dbRef.push(data);
+        }).then(function () {
+          inputEl.value = "";
+          inputEl.style.height = "auto";
+          balasKe = null;
+          replyBar.classList.remove("show");
+          bersihkanLampiran();
+          inputEl.focus();
+        }).catch(function (err) {
+          if (mediaTerunggah && mediaRef) {
+            // Pesan gagal terkirim: hapus payload yatimnya.
+            delete cacheMedia[mediaRef.key];
+            mediaRef.remove().catch(function () {});
+          }
+          uploadProgress.hidden = true;
+          attachStatus.textContent = "";
+          if (err && err.ramah) {
+            tampilkanErrorMedia(err.message);
+          } else if (err && (err.code === "PERMISSION_DENIED" || /permission/i.test(String(err.message || "")))) {
+            tampilkanErrorMedia("Izin Firebase menolak unggahan media. Periksa aturan Realtime Database untuk node joyboy-office-chat/media, lalu ketuk Kirim lagi.");
+          } else {
+            tampilkanErrorMedia(labelTipe(lampiran.type) + " gagal terkirim. Periksa koneksi internet, lalu ketuk Kirim lagi — lampiran dan keteranganmu masih tersimpan di kolom pesan.");
+          }
+        }).then(function () {
+          sedangMengirim = false;
+          attachCancel.disabled = false;
+          segarkanStatusKirim();
         });
-        inputEl.focus();
       }
 
       terapkanIdentitas();
