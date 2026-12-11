@@ -322,7 +322,7 @@
       }
       .btn-send:disabled { opacity: .5; cursor: not-allowed; }
 
-      /* ---------- Media (foto, video, audio) ---------- */
+      /* ---------- Media (foto, video, audio, dokumen) ---------- */
       .chat-head { flex-wrap: wrap; }
       .chat.dragover { outline: 2.5px dashed var(--accent); outline-offset: -6px; }
       .btn-attach {
@@ -388,6 +388,26 @@
       }
       .media-wrap img.media-img { cursor: zoom-in; background: var(--surface-2); }
       .media-wrap audio.media-audio { display: block; width: min(320px, 74vw); max-width: 100%; }
+      .doc-card {
+        display: flex; align-items: center; gap: .7rem; width: min(340px, 100%);
+        text-align: left; font: inherit; color: inherit;
+        background: var(--surface-2); border: 1px solid var(--line);
+        border-radius: 12px; padding: .65rem .75rem; min-height: 64px;
+      }
+      .doc-card:hover { border-color: var(--accent); }
+      .msg.own .doc-card { background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.45); }
+      .msg.own .doc-card:hover { background: rgba(255,255,255,.26); border-color: rgba(255,255,255,.7); }
+      .doc-icon {
+        width: 44px; height: 44px; flex: 0 0 auto; border-radius: 10px;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+        background: var(--surface); border: 1px solid var(--line); color: var(--accent);
+      }
+      .doc-icon svg { width: 20px; height: 20px; }
+      .doc-icon .doc-ext { font-size: .56rem; font-weight: 800; letter-spacing: .04em; line-height: 1; }
+      .msg.own .doc-icon { background: rgba(255,255,255,.18); border-color: rgba(255,255,255,.4); color: #fff; }
+      .doc-body { flex: 1; min-width: 0; }
+      .doc-name { font-size: .88rem; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }
+      .doc-sub { font-size: .74rem; opacity: .75; margin-top: .15rem; line-height: 1.45; }
       .media-loading, .media-gagal {
         min-width: min(260px, 68vw); padding: .85rem .9rem; border-radius: 10px;
         border: 1px dashed var(--line); background: var(--surface-2);
@@ -594,7 +614,7 @@
         <section class="chat panel" id="chatPanel" aria-label="Ruang chat utama">
           <div class="chat-head">
             <h2>Ruang Chat Utama</h2>
-            <span>Ketua · Akun 1–4 · bisa kirim foto, video &amp; audio</span>
+            <span>Ketua · Akun 1–4 · bisa kirim foto, video, audio &amp; dokumen</span>
           </div>
           <div class="messages" id="messages">
             <div class="empty" id="emptyState">
@@ -621,10 +641,10 @@
           </div>
           <div class="media-error" id="mediaError" role="alert" hidden></div>
           <form class="composer" id="composer">
-            <button class="btn-attach" id="attachBtn" type="button" aria-label="Lampirkan foto, video, atau audio" title="Lampirkan foto, video, atau audio">
+            <button class="btn-attach" id="attachBtn" type="button" aria-label="Lampirkan foto, video, audio, atau dokumen" title="Lampirkan foto, video, audio, atau dokumen (PDF, Word, Excel, PowerPoint, TXT, CSV, ZIP — maks 12 MB)">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
             </button>
-            <input type="file" id="fileInput" accept="image/*,video/*,audio/*" hidden aria-label="Pilih berkas foto, video, atau audio" />
+            <input type="file" id="fileInput" accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.md,.odt,.ods,.odp,.rtf,.zip,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation,text/plain,text/csv,application/zip" hidden aria-label="Pilih berkas foto, video, audio, atau dokumen" />
             <textarea id="input" rows="1" placeholder="Tulis pesan…" aria-label="Tulis pesan atau keterangan media"></textarea>
             <button class="btn-send" id="sendBtn" type="submit">Kirim</button>
           </form>
@@ -1225,15 +1245,18 @@
       }
 
       /* ============================================================
-         MEDIA — foto, video, audio
+         MEDIA — foto, video, audio, dokumen
          ------------------------------------------------------------
          Berkas media disimpan terpisah di node
          joyboy-office-chat/media/{id} (data URL + mime + nama +
          ukuran) supaya node messages tetap ringan. Pesan hanya
          menyimpan rujukan: media {id, type, mime, name, size}.
          Payload diambil saat bubble-nya tampil di layar.
+         Dokumen memakai pola yang sama dengan type "document";
+         isinya tidak pernah dirender — hanya kartu file + unduhan
+         paksa (octet-stream) dengan nama aslinya.
          ============================================================ */
-      var MAKS_MEDIA = 12 * 1024 * 1024;        // batas video & audio: 12 MB
+      var MAKS_MEDIA = 12 * 1024 * 1024;        // batas video, audio & dokumen: 12 MB
       var MAKS_FOTO_MENTAH = 25 * 1024 * 1024;  // foto dikompres dulu sebelum kirim
       var dbRoot = null;
       var berkasTerpilih = null;  // {file, type, name, size, mime, previewUrl}
@@ -1251,7 +1274,51 @@
         if (type === "image") return "Foto";
         if (type === "video") return "Video";
         if (type === "audio") return "Audio";
+        if (type === "document" || type === "file") return "Dokumen";
         return "Media";
+      }
+      function apakahDokumen(sumber) {
+        return !!sumber && (sumber.type === "document" || sumber.type === "file");
+      }
+      /* Jenis dokumen yang diterima (berdasarkan ekstensi) beserta
+         mime kanonisnya. Mime dari perangkat tidak dipercaya begitu
+         saja — dokumen selalu disimpan dengan mime dari tabel ini
+         supaya payload tidak bisa menyamar sebagai HTML/script. */
+      var MIME_DOKUMEN = {
+        pdf: "application/pdf",
+        doc: "application/msword",
+        docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        xls: "application/vnd.ms-excel",
+        xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        ppt: "application/vnd.ms-powerpoint",
+        pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+        txt: "text/plain",
+        csv: "text/csv",
+        md: "text/markdown",
+        odt: "application/vnd.oasis.opendocument.text",
+        ods: "application/vnd.oasis.opendocument.spreadsheet",
+        odp: "application/vnd.oasis.opendocument.presentation",
+        rtf: "application/rtf",
+        zip: "application/zip"
+      };
+      /* Berkas eksekusi/script/web: tidak pernah diterima maupun
+         ditampilkan, apa pun mime yang diklaim pengirimnya. */
+      var EKSTENSI_TERLARANG = {
+        exe: 1, bat: 1, cmd: 1, sh: 1, js: 1, html: 1, htm: 1, svg: 1,
+        apk: 1, msi: 1, dll: 1, com: 1, scr: 1, ps1: 1, jar: 1
+      };
+      function ekstensiBerkas(nama) {
+        var cocok = String(nama || "").match(/\.([a-z0-9]+)$/i);
+        return cocok ? cocok[1].toLowerCase() : "";
+      }
+      function mimeBerbahaya(mime) {
+        return /^(text\/html|application\/xhtml|image\/svg|text\/javascript|application\/javascript|application\/x-javascript|application\/x-msdownload|application\/x-sh|text\/x-shellscript|application\/java-archive)/i.test(String(mime || ""));
+      }
+      function apakahBerbahaya(sumber) {
+        if (!sumber) return false;
+        if (EKSTENSI_TERLARANG[ekstensiBerkas(sumber.name)]) return true;
+        if (sumber.url && EKSTENSI_TERLARANG[ekstensiBerkas(String(sumber.url).split(/[?#]/)[0])]) return true;
+        return false;
       }
       function ringkasanPesan(p) {
         var teks = String((p && p.text) || "").trim();
@@ -1266,7 +1333,8 @@
           salin: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
           foto: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>',
           video: '<path d="m16 10 6-3v10l-6-3"/><rect x="2" y="6" width="14" height="12" rx="2"/>',
-          audio: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>'
+          audio: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+          dokumen: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>'
         };
         var s = document.createElement("span");
         s.setAttribute("aria-hidden", "true");
@@ -1302,42 +1370,51 @@
         for (var i = 0; i < biner.length; i++) bytes[i] = biner.charCodeAt(i);
         return new Blob([bytes], { type: mime });
       }
-      function picuDownload(href, nama) {
+      function picuDownload(href, nama, tabBaru) {
         var a = document.createElement("a");
         a.href = href;
         a.download = nama;
+        if (tabBaru) { a.target = "_blank"; a.rel = "noopener noreferrer"; }
         document.body.appendChild(a);
         a.click();
         a.remove();
       }
       function unduhSumber(sumber) {
         var nama = namaAman(sumber.name, sumber.type);
+        // Dokumen (dan SVG/berkas berbahaya) selalu diunduh sebagai
+        // octet-stream: isinya tidak pernah dirender browser, dan
+        // nama file aslinya tetap dipakai.
+        var paksaUnduh = apakahDokumen(sumber) || apakahSvg(sumber) || apakahBerbahaya(sumber);
         if (sumber.dataUrl) {
           try {
-            var urlObj = URL.createObjectURL(dataUrlKeBlob(sumber.dataUrl, apakahSvg(sumber) ? "application/octet-stream" : null));
+            var urlObj = URL.createObjectURL(dataUrlKeBlob(sumber.dataUrl, paksaUnduh ? "application/octet-stream" : null));
             picuDownload(urlObj, nama);
             setTimeout(function () { URL.revokeObjectURL(urlObj); }, 4000);
-          } catch (e) { if (!apakahSvg(sumber)) picuDownload(sumber.dataUrl, nama); }
+          } catch (e) { if (!paksaUnduh) picuDownload(sumber.dataUrl, nama); }
           return;
         }
         if (sumber.url) {
-          // Coba unduh sebagai berkas; bila server asal menolak (CORS), buka di tab baru.
+          // Coba unduh sebagai berkas; bila server asal menolak (CORS),
+          // media biasa dibuka di tab baru, dokumen tetap dipicu
+          // sebagai unduhan (di tab baru agar chat tidak tertimpa).
           fetch(sumber.url).then(function (r) {
             if (!r.ok) throw new Error("gagal");
             return r.blob();
           }).then(function (blob) {
-            if (apakahSvg(sumber)) blob = new Blob([blob], { type: "application/octet-stream" });
+            if (paksaUnduh) blob = new Blob([blob], { type: "application/octet-stream" });
             var urlObj = URL.createObjectURL(blob);
             picuDownload(urlObj, nama);
             setTimeout(function () { URL.revokeObjectURL(urlObj); }, 4000);
           }).catch(function () {
-            window.open(sumber.urlAsli || sumber.url, "_blank", "noopener");
+            if (paksaUnduh) picuDownload(sumber.urlAsli || sumber.url, nama, true);
+            else window.open(sumber.urlAsli || sumber.url, "_blank", "noopener");
           });
         }
       }
       function bukaSumber(sumber) {
-        // SVG tidak pernah dibuka sebagai dokumen: paksa jadi unduhan.
-        if (apakahSvg(sumber)) { unduhSumber(sumber); return; }
+        // SVG, dokumen, dan berkas berbahaya tidak pernah dibuka
+        // sebagai halaman: paksa jadi unduhan.
+        if (apakahSvg(sumber) || apakahDokumen(sumber) || apakahBerbahaya(sumber)) { unduhSumber(sumber); return; }
         if (sumber.dataUrl) {
           try {
             var urlObj = URL.createObjectURL(dataUrlKeBlob(sumber.dataUrl));
@@ -1386,7 +1463,11 @@
           return b;
         }
         itemMenu("unduh", "Download file", function () { unduhSumber(sumber); });
-        itemMenu("buka", "Buka di tab baru", function () { bukaSumber(sumber); });
+        // Dokumen tidak ditawarkan "Buka di tab baru": klik kartu
+        // atau menu selalu mengunduh file-nya.
+        if (!apakahDokumen(sumber)) {
+          itemMenu("buka", "Buka di tab baru", function () { bukaSumber(sumber); });
+        }
         if (sumber.url) {
           itemMenu("salin", "Salin tautan", function (b, t) {
             var tautan = sumber.urlAsli || sumber.url;
@@ -1468,6 +1549,42 @@
           aud.src = src;
           aud.addEventListener("error", tambahGagal);
           wrap.appendChild(aud);
+        } else if (apakahDokumen(sumber)) {
+          // Kartu file: isi dokumen tidak dirender, klik = download
+          // dengan nama aslinya (octet-stream, lihat unduhSumber).
+          var extDok = ekstensiBerkas(sumber.name).toUpperCase();
+          var kartu = document.createElement("button");
+          kartu.type = "button";
+          kartu.className = "doc-card";
+          kartu.setAttribute("aria-label", "Download dokumen " + namaAman(sumber.name, sumber.type));
+          var kotakIkon = document.createElement("span");
+          kotakIkon.className = "doc-icon";
+          var ikDok = ikonSvg("dokumen");
+          ikDok.style.width = "20px"; ikDok.style.height = "20px";
+          kotakIkon.appendChild(ikDok);
+          if (extDok) {
+            var labelExt = document.createElement("span");
+            labelExt.className = "doc-ext";
+            labelExt.textContent = extDok;
+            kotakIkon.appendChild(labelExt);
+          }
+          var badanDok = document.createElement("span");
+          badanDok.className = "doc-body";
+          var namaDok = document.createElement("span");
+          namaDok.className = "doc-name";
+          namaDok.textContent = namaAman(sumber.name, sumber.type);
+          var subDok = document.createElement("span");
+          subDok.className = "doc-sub";
+          subDok.style.display = "block";
+          subDok.textContent = "Dokumen" + (extDok ? " " + extDok : "") +
+            (sumber.size ? " · " + formatUkuran(sumber.size) : "") +
+            " · ketuk untuk download";
+          badanDok.appendChild(namaDok);
+          badanDok.appendChild(subDok);
+          kartu.appendChild(kotakIkon);
+          kartu.appendChild(badanDok);
+          kartu.addEventListener("click", function () { unduhSumber(sumber); });
+          wrap.appendChild(kartu);
         } else {
           // Tautan berkas tanpa ekstensi jelas (mis. lampiran GitHub / Google Drive):
           // coba sebagai video dulu, bila gagal coba sebagai foto.
@@ -1489,12 +1606,14 @@
           });
           wrap.appendChild(vidU);
         }
-        var meta = document.createElement("div");
-        meta.className = "media-meta";
-        meta.textContent = labelTipe(sumber.type) +
-          (sumber.name ? " · " + sumber.name : "") +
-          (sumber.size ? " · " + formatUkuran(sumber.size) : "");
-        wrap.appendChild(meta);
+        if (!apakahDokumen(sumber)) {
+          var meta = document.createElement("div");
+          meta.className = "media-meta";
+          meta.textContent = labelTipe(sumber.type) +
+            (sumber.name ? " · " + sumber.name : "") +
+            (sumber.size ? " · " + formatUkuran(sumber.size) : "");
+          wrap.appendChild(meta);
+        }
         wrap.appendChild(buatAksiMedia(sumber));
         return wrap;
       }
@@ -1511,7 +1630,21 @@
             eSvg.ramah = true;
             throw eSvg;
           }
-          if (!v || !v.dataUrl || !/^data:(image|video|audio)\//.test(v.dataUrl)) {
+          if (v && apakahBerbahaya(v)) {
+            var eBahaya = new Error("Berkas ini tidak ditampilkan demi keamanan karena jenisnya (." + ekstensiBerkas(v.name) + ") bisa menjalankan program atau script.");
+            eBahaya.ramah = true;
+            throw eBahaya;
+          }
+          if (v && apakahDokumen(v)) {
+            // Dokumen: ekstensi harus masuk daftar yang diterima dan
+            // payload-nya tidak boleh menyamar sebagai HTML/script.
+            var mimePayload = (String(v.dataUrl || "").match(/^data:([^;,]+)/) || [])[1] || "";
+            if (!v.dataUrl || !MIME_DOKUMEN[ekstensiBerkas(v.name)] || mimeBerbahaya(mimePayload) || mimeBerbahaya(v.mime)) {
+              var eDok = new Error("Dokumen ini tidak ditampilkan demi keamanan karena jenis berkasnya tidak dikenali sebagai dokumen yang aman.");
+              eDok.ramah = true;
+              throw eDok;
+            }
+          } else if (!v || !v.dataUrl || !/^data:(image|video|audio)\//.test(v.dataUrl)) {
             throw new Error("media tidak ditemukan");
           }
           cacheMedia[id] = v;
@@ -1722,15 +1855,19 @@
         // (dataUrl/url) bila dikirim klien lain dengan format itu.
         if (p.media) {
           var md = p.media;
-          if (apakahSvg(md)) {
+          if (apakahSvg(md) || apakahBerbahaya(md)) {
             var tolakSvg = document.createElement("div");
             tolakSvg.className = "media-wrap";
             var kotakSvg = document.createElement("div");
             kotakSvg.className = "media-gagal";
-            kotakSvg.textContent = "Media SVG tidak ditampilkan demi keamanan. Minta pengirim mengirim ulang sebagai JPG atau PNG.";
+            kotakSvg.textContent = apakahSvg(md)
+              ? "Media SVG tidak ditampilkan demi keamanan. Minta pengirim mengirim ulang sebagai JPG atau PNG."
+              : "Berkas ini tidak ditampilkan demi keamanan karena jenisnya (." + ekstensiBerkas(md.name) + ") bisa menjalankan program atau script.";
             tolakSvg.appendChild(kotakSvg);
             bubble.appendChild(tolakSvg);
-          } else if (md.dataUrl && /^data:(image|video|audio)\//.test(md.dataUrl)) {
+          } else if (md.dataUrl && (/^data:(image|video|audio)\//.test(md.dataUrl) ||
+              (apakahDokumen(md) && MIME_DOKUMEN[ekstensiBerkas(md.name)] &&
+               !mimeBerbahaya((String(md.dataUrl).match(/^data:([^;,]+)/) || [])[1]) && !mimeBerbahaya(md.mime)))) {
             bubble.appendChild(buatElemenMedia({ type: md.type, mime: md.mime, name: md.name, size: md.size, dataUrl: md.dataUrl }));
           } else if (md.url && /^https?:\/\//.test(md.url)) {
             bubble.appendChild(buatElemenMedia({ type: md.type, mime: md.mime, name: md.name, size: md.size, url: md.url, urlAsli: md.url }));
@@ -1893,7 +2030,7 @@
             else setStatusKoneksi(false, "Koneksi terputus — mencoba menyambung lagi…");
           });
 
-          emptyText.textContent = "Belum ada pesan. Mulai percakapan pertama untuk tim Joy Boy Office — bisa teks, foto, video, atau audio.";
+          emptyText.textContent = "Belum ada pesan. Mulai percakapan pertama untuk tim Joy Boy Office — bisa teks, foto, video, audio, atau dokumen.";
           dbRef.limitToLast(300).on("child_added", function (snap) {
             tambahPesan(snap.key, snap.val(), true);
           });
@@ -1957,17 +2094,36 @@
       function pilihBerkas(file) {
         if (!file) return;
         sembunyikanErrorMedia();
-        var type = (file.type || "").split("/")[0];
-        if (/svg/i.test(file.type || "") || /\.svg$/i.test(file.name || "")) {
+        var ext = ekstensiBerkas(file.name);
+        if (/svg/i.test(file.type || "") || ext === "svg") {
           tampilkanErrorMedia("Berkas SVG tidak bisa dikirim demi keamanan. Ubah dulu ke JPG atau PNG, lalu coba lagi.");
           return;
         }
-        if (type !== "image" && type !== "video" && type !== "audio") {
-          tampilkanErrorMedia("Berkas “" + file.name + "” bukan foto, video, atau audio. Pilih berkas media lain ya.");
+        if (EKSTENSI_TERLARANG[ext] || mimeBerbahaya(file.type)) {
+          tampilkanErrorMedia("Berkas “" + (file.name || "tanpa nama") + "” tidak bisa dikirim demi keamanan" +
+            (ext ? " karena jenisnya (." + ext + ") bisa menjalankan program atau script" : "") +
+            ". Kirim foto, video, audio, atau dokumen seperti PDF, Word, Excel, PowerPoint, TXT, CSV, dan ZIP saja ya.");
           return;
         }
-        if ((type === "video" || type === "audio") && file.size > MAKS_MEDIA) {
-          tampilkanErrorMedia(labelTipe(type) + " terlalu besar (" + formatUkuran(file.size) + "). Maksimal " + formatUkuran(MAKS_MEDIA) + " — kompres atau potong dulu, lalu coba lagi.");
+        // Ekstensi dokumen yang diterima menentukan jenisnya (mime
+        // dari perangkat sering kosong untuk dokumen); foto/video/
+        // audio dikenali dari mime, dengan ekstensi sebagai cadangan
+        // bila mime kosong.
+        var type;
+        if (MIME_DOKUMEN[ext]) type = "document";
+        else {
+          type = (file.type || "").split("/")[0];
+          if (type !== "image" && type !== "video" && type !== "audio") {
+            type = EKSTENSI_MEDIA[ext] || type;
+          }
+        }
+        if (type !== "image" && type !== "video" && type !== "audio" && type !== "document") {
+          tampilkanErrorMedia("Berkas “" + (file.name || "tanpa nama") + "” bukan foto, video, audio, atau dokumen yang didukung. Dokumen yang bisa dikirim: PDF, DOC, DOCX, XLS, XLSX, PPT, PPTX, TXT, CSV, MD, ODT, ODS, ODP, RTF, dan ZIP.");
+          return;
+        }
+        if ((type === "video" || type === "audio" || type === "document") && file.size > MAKS_MEDIA) {
+          tampilkanErrorMedia(labelTipe(type) + " terlalu besar (" + formatUkuran(file.size) + "). Maksimal " + formatUkuran(MAKS_MEDIA) +
+            (type === "document" ? " — perkecil ukurannya dulu, lalu coba lagi." : " — kompres atau potong dulu, lalu coba lagi."));
           return;
         }
         if (type === "image" && file.size > MAKS_FOTO_MENTAH) {
@@ -1976,8 +2132,12 @@
         }
         if (berkasTerpilih && berkasTerpilih.previewUrl) URL.revokeObjectURL(berkasTerpilih.previewUrl);
         berkasTerpilih = {
-          file: file, type: type, name: file.name || labelTipe(type).toLowerCase(),
-          size: file.size, mime: file.type, previewUrl: URL.createObjectURL(file)
+          file: file, type: type,
+          name: file.name || (type === "document" ? "dokumen." + ext : labelTipe(type).toLowerCase()),
+          size: file.size,
+          // Dokumen selalu memakai mime kanonis dari ekstensinya.
+          mime: type === "document" ? MIME_DOKUMEN[ext] : file.type,
+          previewUrl: (type === "image" || type === "video") ? URL.createObjectURL(file) : null
         };
         attachThumb.innerHTML = "";
         if (type === "image") {
@@ -1993,12 +2153,13 @@
           vid.preload = "metadata";
           attachThumb.appendChild(vid);
         } else {
-          var ik = ikonSvg("audio");
+          var ik = ikonSvg(type === "document" ? "dokumen" : "audio");
           ik.style.width = "24px"; ik.style.height = "24px";
           attachThumb.appendChild(ik);
         }
         attachName.textContent = berkasTerpilih.name;
-        attachMeta.textContent = labelTipe(type) + " · " + formatUkuran(file.size) +
+        attachMeta.textContent = labelTipe(type) + (type === "document" && ext ? " " + ext.toUpperCase() : "") +
+          " · " + formatUkuran(file.size) +
           (type === "image" && file.size > 800 * 1024 && file.type !== "image/gif" ? " · akan dikompres sebelum dikirim" : "") +
           " · keterangan boleh ditulis di kolom pesan";
         attachStatus.textContent = "";
@@ -2019,19 +2180,15 @@
         inputEl.focus();
       });
 
-      // Tempel (paste) dan seret-jatuh (drag & drop) berkas media.
+      // Tempel (paste) dan seret-jatuh (drag & drop) berkas media
+      // maupun dokumen; pilihBerkas yang memvalidasi jenisnya.
       document.addEventListener("paste", function (ev) {
         if (overlay.classList.contains("show")) return;
         if (!$("chatPanel").classList.contains("active")) return;
         var berkas = ev.clipboardData && ev.clipboardData.files;
         if (berkas && berkas.length) {
-          for (var i = 0; i < berkas.length; i++) {
-            if (/^(image|video|audio)\//.test(berkas[i].type || "")) {
-              ev.preventDefault();
-              pilihBerkas(berkas[i]);
-              return;
-            }
-          }
+          ev.preventDefault();
+          pilihBerkas(berkas[0]);
         }
       });
       var chatPanelEl = $("chatPanel");
@@ -2155,7 +2312,15 @@
         var mediaTerunggah = false;
         var siapkan = (lampiran.type === "image")
           ? kompresFoto(lampiran.file)
-          : Promise.resolve({ blob: lampiran.file, name: lampiran.name, mime: lampiran.mime });
+          : Promise.resolve({
+              // Dokumen dibungkus ulang dengan mime kanonisnya agar
+              // header data URL yang tersimpan tidak bisa menyamar
+              // sebagai HTML/script; isinya tidak berubah.
+              blob: lampiran.type === "document"
+                ? new Blob([lampiran.file], { type: lampiran.mime })
+                : lampiran.file,
+              name: lampiran.name, mime: lampiran.mime
+            });
 
         siapkan.then(function (hasil) {
           if (hasil.blob.size > MAKS_MEDIA) {
