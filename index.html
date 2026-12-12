@@ -1092,6 +1092,11 @@
         nempelBawah = true;
         adaPesanBaruDiBawah = false;
         messagesEl.scrollTop = messagesEl.scrollHeight;
+        var terakhir = messagesEl.lastElementChild;
+        if (terakhir && terakhir.scrollIntoView) {
+          terakhir.scrollIntoView({ block: "end" });
+        }
+        messagesEl.scrollTop = messagesEl.scrollHeight;
         segarkanTombolBawah();
       }
       /* Status menempel HANYA dilepas oleh gestur pengguna (sentuh,
@@ -1409,7 +1414,7 @@
         // Ke chat: tetap di pesan terbaru bila memang menempel di
         // bawah; bila sedang membaca riwayat, posisi dipertahankan.
         if (!isBoard) {
-          if (nempelBawah) {
+          if (nempelBawah || !jangkarTab) {
             gulirKeBawah();
             // Media yang termuat setelah panel tampil memperbesar
             // tinggi riwayat; tempel ulang beberapa kali.
