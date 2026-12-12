@@ -2196,6 +2196,11 @@
 
       function tambahPesan(id, p) {
         if (pesanMap[id]) return;
+        // ts kadang tersimpan sebagai string; new Date(string angka)
+        // invalid dan melempar RangeError saat format jam, yang
+        // menghentikan render pesan-pesan berikutnya.
+        p = p || {};
+        p.ts = Number(p.ts) || Date.now();
         pesanMap[id] = p;
         urutanPesan.push(id);
         urutanPesan.sort(function (x, y) {
@@ -2312,6 +2317,7 @@
             var lama = pesanMap[snap.key];
             if (!lama) return;
             var baru = snap.val() || {};
+            baru.ts = Number(baru.ts) || Date.now();
             pesanMap[snap.key] = baru;
             /* JANGAN render ulang seluruh riwayat di sini. Kejadian
                ini muncul setiap habis mengirim pesan sendiri:
