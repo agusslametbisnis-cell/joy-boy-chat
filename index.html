@@ -1094,9 +1094,43 @@
         messagesEl.scrollTop = messagesEl.scrollHeight;
         segarkanTombolBawah();
       }
+      /* Status menempel HANYA dilepas oleh gestur pengguna (sentuh,
+         roda mouse, seret scrollbar), bukan oleh kejadian scroll
+         apa pun. Kejadian scroll juga muncul saat layout berubah —
+         mis. setelah kirim pesan, Firebase mengonfirmasi timestamp
+         server (child_changed) dan media yang termuat mengubah
+         tinggi riwayat; jarak ke bawah sesaat terlihat jauh dan
+         status menempel dulu terlepas, sehingga tampilan tertinggal
+         di chat lama setiap habis mengetik/mengirim. */
+      var sedangGesturGulir = false;
+      var gesturGulirTerakhir = 0;
+      function catatGesturGulir() { gesturGulirTerakhir = Date.now(); }
+      messagesEl.addEventListener("pointerdown", function () {
+        sedangGesturGulir = true; catatGesturGulir();
+      }, { passive: true });
+      messagesEl.addEventListener("touchstart", function () {
+        sedangGesturGulir = true; catatGesturGulir();
+      }, { passive: true });
+      function akhiriGesturGulir() {
+        if (!sedangGesturGulir) return;
+        sedangGesturGulir = false;
+        // Momentum gulir setelah jari dilepas masih gestur pengguna.
+        catatGesturGulir();
+      }
+      window.addEventListener("pointerup", akhiriGesturGulir, { passive: true });
+      window.addEventListener("pointercancel", akhiriGesturGulir, { passive: true });
+      window.addEventListener("touchend", akhiriGesturGulir, { passive: true });
+      window.addEventListener("touchcancel", akhiriGesturGulir, { passive: true });
+      messagesEl.addEventListener("wheel", catatGesturGulir, { passive: true });
       messagesEl.addEventListener("scroll", function () {
-        nempelBawah = jarakKeBawah() < 80;
-        if (nempelBawah) adaPesanBaruDiBawah = false;
+        if (jarakKeBawah() < 80) {
+          nempelBawah = true;
+          adaPesanBaruDiBawah = false;
+        } else if (sedangGesturGulir || Date.now() - gesturGulirTerakhir < 900) {
+          nempelBawah = false;
+        }
+        // Selain itu: scroll akibat layout/program — status
+        // menempel dipertahankan apa adanya.
         segarkanTombolBawah();
       }, { passive: true });
       if (tombolBawah) tombolBawah.addEventListener("click", gulirKeBawah);
@@ -1143,6 +1177,45 @@
         if (!el) return;
         var batas = messagesEl.getBoundingClientRect().top;
         messagesEl.scrollTop += (el.getBoundingClientRect().top - batas) - jangkar.offset;
+      }
+      var jangkarTab = null; // posisi baca riwayat saat pindah tab
+
+      /* Setiap bubble diawasi tingginya. Apa pun yang mengubah
+         tinggi riwayat — foto/video selesai dimuat, placeholder
+         media diganti media asli, font selesai dimuat, keterangan
+         membungkus ulang — tidak boleh menggeser tampilan:
+         menempel di bawah tetap di pesan terbaru; membaca riwayat
+         tetap di pesan yang sama (bubble yang sepenuhnya di atas
+         area terlihat menggeser scroll sebesar selisih tingginya). */
+      var tinggiBubble = (typeof WeakMap !== "undefined") ? new WeakMap() : null;
+      var pengamatTinggi = ("ResizeObserver" in window && tinggiBubble)
+        ? new ResizeObserver(function (entries) {
+            var perluTempel = false;
+            entries.forEach(function (en) {
+              var el = en.target;
+              if (!el.isConnected) { pengamatTinggi.unobserve(el); return; }
+              var h = en.contentRect ? en.contentRect.height
+                : el.getBoundingClientRect().height;
+              // Panel chat disembunyikan (tab papan tugas): tinggi 0
+              // bukan perubahan nyata, jangan dicatat — kalau dicatat,
+              // kembali ke tab chat terlihat sebagai semua bubble
+              // membesar dan posisi baca ikut melompat.
+              if (!h) return;
+              var lama = tinggiBubble.get(el);
+              tinggiBubble.set(el, h);
+              if (lama == null || h === lama) return;
+              if (nempelBawah) { perluTempel = true; return; }
+              var delta = h - lama;
+              var batas = messagesEl.getBoundingClientRect().top;
+              if (el.getBoundingClientRect().bottom - delta <= batas) {
+                messagesEl.scrollTop += delta;
+              }
+            });
+            if (perluTempel) jadwalkanTempelBawah();
+          })
+        : null;
+      function amatiTinggi(el) {
+        if (pengamatTinggi && el) pengamatTinggi.observe(el);
       }
 
       /* ---------- Identitas (tersimpan di perangkat) ---------- */
@@ -1322,6 +1395,11 @@
       /* ---------- Tab ---------- */
       function aktifkanTab(nama) {
         var isBoard = nama === "tugas";
+        // Panel yang disembunyikan kehilangan posisi scroll-nya di
+        // sebagian browser; simpan jangkar posisi baca sebelum pindah.
+        if (isBoard && $("chatPanel").classList.contains("active")) {
+          jangkarTab = tangkapJangkar();
+        }
         $("boardPanel").classList.toggle("active", isBoard);
         $("chatPanel").classList.toggle("active", !isBoard);
         $("tabBoardBtn").classList.toggle("active", isBoard);
@@ -1330,7 +1408,10 @@
         $("tabChatBtn").setAttribute("aria-selected", !isBoard ? "true" : "false");
         // Ke chat: tetap di pesan terbaru bila memang menempel di
         // bawah; bila sedang membaca riwayat, posisi dipertahankan.
-        if (!isBoard && nempelBawah) gulirKeBawah();
+        if (!isBoard) {
+          if (nempelBawah) gulirKeBawah();
+          else if (jangkarTab) pulihkanJangkar(jangkarTab);
+        }
       }
       $("tabBoardBtn").addEventListener("click", function () { aktifkanTab("tugas"); });
       $("tabChatBtn").addEventListener("click", function () { aktifkanTab("chat"); });
@@ -1618,6 +1699,9 @@
       // Foto/video baru tahu tingginya setelah termuat; perubahan
       // tinggi itu tidak boleh menggeser tampilan ke chat lama.
       function pantauTinggiMedia(el) {
+        // ResizeObserver pada bubble sudah menangani perubahan
+        // tinggi media; jalur ini hanya cadangan browser lama.
+        if (pengamatTinggi) return;
         var tinggiAwal = null, atasAwal = null;
         requestAnimationFrame(function () {
           if (!el.isConnected) return;
@@ -1814,7 +1898,12 @@
             // Placeholder kecil diganti video/foto tinggi: jaga agar
             // tampilan tidak melompat ke chat lama (atau tetap di
             // pesan terbaru bila sedang menempel di bawah).
-            sesuaikanTinggiBerubah(baru, kotakLama.height, kotakLama.top);
+            // ResizeObserver bubble menangani ini; sesuaikan manual
+            // hanya untuk browser tanpa ResizeObserver agar tidak
+            // terjadi penyesuaian ganda.
+            if (!pengamatTinggi) {
+              sesuaikanTinggiBerubah(baru, kotakLama.height, kotakLama.top);
+            }
           }
         }).catch(function (err) {
           placeholder._mediaDimuat = false;
@@ -2044,6 +2133,7 @@
         bubble.appendChild(foot);
 
         wrap.appendChild(av); wrap.appendChild(bubble);
+        amatiTinggi(wrap);
         return wrap;
       }
 
@@ -2060,6 +2150,7 @@
         var sep = document.createElement("div");
         sep.className = "day-sep";
         sep.textContent = labelHari(ts || Date.now());
+        amatiTinggi(sep);
         return sep;
       }
       function renderSemuaPesan() {
@@ -2086,6 +2177,10 @@
           messagesEl.appendChild(buatElemenPesan(id, p));
         });
         pulihkanJangkar(jangkar);
+        // Media/font yang masih termuat setelah render ulang dijaga
+        // ResizeObserver; satu tempel terjadwal menutup celah frame
+        // pertama sebelum pengamat sempat melaporkan tinggi awal.
+        if (nempelBawah) jadwalkanTempelBawah();
       }
 
       function tambahPesan(id, p) {
@@ -2185,8 +2280,37 @@
             tambahPesan(snap.key, snap.val());
           });
           dbRef.on("child_changed", function (snap) {
-            if (pesanMap[snap.key]) {
-              pesanMap[snap.key] = snap.val();
+            var lama = pesanMap[snap.key];
+            if (!lama) return;
+            var baru = snap.val() || {};
+            pesanMap[snap.key] = baru;
+            /* JANGAN render ulang seluruh riwayat di sini. Kejadian
+               ini muncul setiap habis mengirim pesan sendiri:
+               Firebase menampilkan pesan seketika dengan timestamp
+               perkiraan, lalu mengonfirmasi timestamp server lewat
+               child_changed. Render ulang 300 bubble menghancurkan
+               media yang sudah termuat (placeholder lagi), tinggi
+               riwayat berubah-ubah saat media termuat ulang, dan
+               tampilan tertinggal di chat lama. Isi sama = cukup
+               segarkan label jamnya di tempat. */
+            var elLama = document.getElementById("msg-" + snap.key);
+            var samaIsi = lama.senderId === baru.senderId &&
+              (lama.text || "") === (baru.text || "") &&
+              JSON.stringify(lama.media || null) === JSON.stringify(baru.media || null) &&
+              JSON.stringify(lama.replyTo || null) === JSON.stringify(baru.replyTo || null);
+            if (elLama && samaIsi) {
+              var tm = elLama.querySelector(".time");
+              if (tm) tm.textContent = fmtJam.format(new Date(baru.ts || Date.now())) + " WIB";
+              return;
+            }
+            if (elLama) {
+              // Isi benar-benar berubah: ganti bubble itu saja,
+              // posisi baca / tempelan bawah dipertahankan.
+              var jangkar = tangkapJangkar();
+              elLama.replaceWith(buatElemenPesan(snap.key, baru));
+              pulihkanJangkar(jangkar);
+              if (nempelBawah) jadwalkanTempelBawah();
+            } else {
               renderSemuaPesan();
             }
           });
@@ -2432,6 +2556,12 @@
         var teks = inputEl.value.trim();
         if ((!teks && !berkasTerpilih) || !dbRef || !identitasSaya || sedangMengirim) return;
         sembunyikanErrorMedia();
+        // Mengirim pesan sendiri selalu kembali ke pesan terbaru,
+        // dan ditempel ulang sesaat kemudian untuk melewati animasi
+        // keyboard/composer serta konfirmasi timestamp server.
+        gulirKeBawah();
+        jadwalkanTempelBawah();
+        setTimeout(function () { if (nempelBawah) gulirKeBawah(); }, 350);
 
         if (!berkasTerpilih) {
           var dataTeks = {
