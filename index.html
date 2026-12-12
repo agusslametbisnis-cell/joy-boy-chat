@@ -382,7 +382,7 @@
       @keyframes upload-slide { from { margin-left: 0; } to { margin-left: 60%; } }
       @media (prefers-reduced-motion: reduce) {
         .upload-progress.indeterminate > span { animation: none; width: 100%; }
-        .messages { scroll-behavior: auto; }
+        .messages { scroll-behavior: auto; overflow-anchor: none; }
       }
       .media-error {
         padding: .6rem .9rem; border-top: 1px solid var(--warn-line);
@@ -2209,6 +2209,15 @@
           // tampilkan tombol "Pesan baru".
           if (pesanSendiri || nempelBawah) gulirKeBawah();
           else { adaPesanBaruDiBawah = true; segarkanTombolBawah(); }
+          if (urutanPesan.length > 320) {
+            var buang = urutanPesan.splice(0, 20);
+            buang.forEach(function (bid) {
+              delete pesanMap[bid];
+              var bel = document.getElementById("msg-" + bid);
+              if (bel) bel.remove();
+            });
+            if (nempelBawah) gulirKeBawah();
+          }
         } else {
           renderSemuaPesan();
           if (pesanSendiri) gulirKeBawah();
@@ -2317,7 +2326,9 @@
           dbRef.on("child_removed", function (snap) {
             delete pesanMap[snap.key];
             urutanPesan = urutanPesan.filter(function (x) { return x !== snap.key; });
-            renderSemuaPesan();
+            var elHapus = document.getElementById("msg-" + snap.key);
+            if (elHapus) elHapus.remove();
+            if (nempelBawah) jadwalkanTempelBawah();
           });
         } catch (err) {
           $("offlineBanner").classList.add("show");
