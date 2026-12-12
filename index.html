@@ -1409,8 +1409,14 @@
         // Ke chat: tetap di pesan terbaru bila memang menempel di
         // bawah; bila sedang membaca riwayat, posisi dipertahankan.
         if (!isBoard) {
-          if (nempelBawah) gulirKeBawah();
-          else if (jangkarTab) pulihkanJangkar(jangkarTab);
+          if (nempelBawah) {
+            gulirKeBawah();
+            // Media yang termuat setelah panel tampil memperbesar
+            // tinggi riwayat; tempel ulang beberapa kali.
+            [100, 400, 1000, 2000].forEach(function (ms) {
+              setTimeout(function () { if (nempelBawah) gulirKeBawah(); }, ms);
+            });
+          } else if (jangkarTab) pulihkanJangkar(jangkarTab);
         }
       }
       $("tabBoardBtn").addEventListener("click", function () { aktifkanTab("tugas"); });
@@ -2285,8 +2291,17 @@
           });
 
           emptyText.textContent = "Belum ada pesan. Mulai percakapan pertama untuk tim Joy Boy Office — bisa teks, foto, video, audio, atau dokumen.";
-          dbRef.limitToLast(300).on("child_added", function (snap) {
+          dbRef.limitToLast(150).on("child_added", function (snap) {
             tambahPesan(snap.key, snap.val());
+          });
+          // Setelah muatan awal selesai, pastikan tampilan di pesan
+          // terbaru (media yang termuat belakangan bisa menggeser).
+          dbRef.limitToLast(150).once("value", function () {
+            [100, 500, 1500, 3000].forEach(function (ms) {
+              setTimeout(function () {
+                if (nempelBawah && $("chatPanel").classList.contains("active")) gulirKeBawah();
+              }, ms);
+            });
           });
           dbRef.on("child_changed", function (snap) {
             var lama = pesanMap[snap.key];
