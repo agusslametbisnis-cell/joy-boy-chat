@@ -221,7 +221,21 @@
         border-radius: 999px; padding: .18rem .55rem; margin-top: .45rem;
       }
 
-      /* ---------- Chat ---------- */
+      .token-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.6rem;margin-bottom:.4rem}
+.token-card{border:1px solid var(--line);border-radius:12px;padding:.75rem .85rem;background:var(--surface-2)}
+.token-card .t-head{display:flex;align-items:center;gap:.5rem;font-weight:800;font-size:.88rem}
+.token-card .avatar{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.66rem;font-weight:800;color:#fff}
+.token-row{margin-top:.6rem;font-size:.78rem}
+.token-row .tr-top{display:flex;justify-content:space-between;font-weight:700}
+.token-row .tr-sub{color:var(--muted);font-size:.72rem;margin-top:.1rem}
+.token-bar{height:8px;background:var(--surface);border:1px solid var(--line);border-radius:999px;overflow:hidden;margin-top:.3rem}
+.token-bar>span{display:block;height:100%;background:var(--accent)}
+.token-bar.penuh>span{background:#dc2626}
+.token-updated{font-size:.7rem;color:var(--muted);margin-top:.55rem}
+.token-form{display:flex;flex-wrap:wrap;gap:.45rem;margin:.6rem 0 .2rem}
+.token-form input,.token-form select{font:inherit;font-size:.82rem;border:1px solid var(--line);border-radius:10px;padding:.45rem .6rem;background:var(--surface);color:var(--text)}
+.token-form button{background:var(--accent);color:#fff;border:none;border-radius:10px;font-weight:800;padding:.45rem .9rem;font-size:.82rem}
+/* ---------- Chat ---------- */
       .chat {
         background: var(--surface); border: 1px solid var(--line);
         border-radius: var(--radius); box-shadow: var(--shadow);
@@ -621,7 +635,18 @@
           </div>
           <div class="board-scroll">
             <div id="boardSummary"></div>
-            <h3 class="section-title">Progress per anggota</h3>
+            <h3 class="section-title">Sisa Token per Anggota</h3>
+            <div class="token-grid" id="tokenGrid"></div>
+            <form class="token-form" id="tokenForm">
+              <select id="tokenMember" aria-label="Anggota"></select>
+              <input id="tokenFreePct" type="number" min="0" max="100" placeholder="Free plan % terpakai" aria-label="Free plan persen terpakai">
+              <input id="tokenReset" type="text" placeholder="Reset, mis. 14 Des" aria-label="Tanggal reset">
+              <input id="tokenAddPct" type="number" min="0" max="100" placeholder="Token tambahan % terpakai" aria-label="Token tambahan persen terpakai">
+              <input id="tokenLeft" type="text" placeholder="Sisa, mis. 4.9B tokens" aria-label="Sisa token tambahan">
+              <button type="submit">Update Token</button>
+            </form>
+            <p style="font-size:.76rem;color:var(--muted);margin:.2rem 0 .6rem;">Isi sesuai Settings &gt; General &gt; Usage di akun masing-masing, lalu klik Update Token.</p>
+<h3 class="section-title">Progress per anggota</h3>
             <div class="member-grid" id="memberGrid"></div>
             <div class="legend" aria-label="Keterangan status">
               <span>✓ Sudah submit</span><span>● Sedang dikerjakan</span><span>○ Belum dikerjakan</span><span>✗ Terlewat</span>
@@ -1341,7 +1366,37 @@
         return d;
       }
 
-      function renderPapan() {
+      
+      var TOKEN_ANGGOTA=["ketua","akun1","akun2","akun3","akun4"];
+      var tokenData={akun2:{freePct:100,reset:"14 Des",addPct:0,left:"4.9B tokens",updated:"13 Des 2026"}};
+      function renderToken(){
+        var grid=$("tokenGrid"); if(!grid)return; grid.innerHTML="";
+        TOKEN_ANGGOTA.forEach(function(id){
+          var a=cariAnggota(id),d=tokenData[id];
+          var card=el("div","token-card");
+          var head=el("div","t-head");head.appendChild(el("div","avatar "+a.kelas,a.inisial));head.appendChild(el("span","",a.nama));card.appendChild(head);
+          if(!d){card.appendChild(el("div","token-updated","Belum dilaporkan — isi form di bawah."));grid.appendChild(card);return;}
+          [["Free plan",d.freePct,"Weekly limit resets "+(d.reset||"-")],["Additional tokens",d.addPct,(d.left||"-")+" left · Never expires"]].forEach(function(r){
+            var row=el("div","token-row");var top=el("div","tr-top");top.appendChild(el("span","",r[0]));top.appendChild(el("span","",(r[1]==null?"-":r[1])+"% used"));row.appendChild(top);
+            var bar=el("div","token-bar"+(r[1]>=90?" penuh":""));var fill=el("span","");fill.style.width=Math.min(100,Math.max(0,r[1]||0))+"%";bar.appendChild(fill);row.appendChild(bar);
+            row.appendChild(el("div","tr-sub",r[2]));card.appendChild(row);
+          });
+          card.appendChild(el("div","token-updated","Update: "+(d.updated||"-")));
+          grid.appendChild(card);
+        });
+      }
+      function initTokenForm(){
+        var sel=$("tokenMember");TOKEN_ANGGOTA.forEach(function(id){var o=document.createElement("option");o.value=id;o.textContent=cariAnggota(id).nama;sel.appendChild(o);});
+        $("tokenForm").addEventListener("submit",function(e){e.preventDefault();
+          var id=sel.value;
+          var data={freePct:Number($("tokenFreePct").value||0),reset:$("tokenReset").value.trim(),addPct:Number($("tokenAddPct").value||0),left:$("tokenLeft").value.trim(),updated:new Date().toLocaleString("id-ID",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"})+" WIB"};
+          tokenData[id]=data;renderToken();
+          fetch(FIREBASE_CONFIG.databaseURL+"/joyboy-office-chat/tokens/"+id+".json",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
+        });
+        fetch(FIREBASE_CONFIG.databaseURL+"/joyboy-office-chat/tokens.json").then(function(r){return r.json();}).then(function(d){if(d){Object.keys(d).forEach(function(k){tokenData[k]=d[k];});renderToken();}}).catch(function(){});
+        renderToken();
+      }
+function renderPapan() {
         renderRingkasan();
         renderProgress();
         var body = $("boardBody");
@@ -1394,7 +1449,7 @@
           body.appendChild(div);
         });
       }
-      renderPapan();
+      renderPapan(); initTokenForm();
       setInterval(renderPapan, 60000);
 
       /* ---------- Tab ---------- */
